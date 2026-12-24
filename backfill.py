@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """分批往回補歷史資料（預設補到 10 年前），給 K 線的週線、月線用。
 
-每次執行最多跑 --minutes 分鐘（預設 80），從目前最舊的那天往前一天一天抓，
+每次執行最多跑 --minutes 分鐘（預設 150），從目前最舊的那天往前一天一天抓，
 抓過的日子記在 data/calendar.csv，下次接著補；補到目標日期後，之後的執行幾秒就結束。
-沿用 update.py 的下載與存檔方式（請求間隔 3 秒，避免被證交所暫時封鎖）。
+沿用 update.py 的下載與存檔方式（請求間隔 3 秒，避免被證交所暫時封鎖）；
+上市和上櫃是不同網站，同一天的兩邊同時抓，省一半時間。
 
     python backfill.py                  # 補到 10 年前，最多跑 80 分鐘
     python backfill.py --years 3 --minutes 30
@@ -14,6 +15,7 @@ import argparse
 import datetime as dt
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import update
 from update import TW_TZ, Store
@@ -37,7 +39,7 @@ def fetch_twse(day: dt.date):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="分批往回補歷史資料")
     ap.add_argument("--years", type=float, default=10)
-    ap.add_argument("--minutes", type=float, default=80, help="這次最多跑幾分鐘")
+    ap.add_argument("--minutes", type=float, default=150, help="這次最多跑幾分鐘")
     ap.add_argument("--data", default="data")
     a = ap.parse_args(argv)
 
@@ -68,31 +70,36 @@ def main(argv=None):
             print(f"  {d} 補上櫃 {len(tp)} 檔")
 
     # 2) 從最舊的一天往前補
-    d, done, tp_miss = oldest - dt.timedelta(days=1), 0, 0
+    d, done, tp_miss, secs = oldest - dt.timedelta(days=1), 0, 0, []
+    pool = ThreadPoolExecutor(max_workers=2)
     print(f"目前最舊 {oldest}，目標 {target}，這次最多 {a.minutes:.0f} 分鐘。")
     while d >= target and left() > 60:
         if d.weekday() < 5 and st.rows(d, "上市") is None:
+            t1 = time.monotonic()
+            f_tw, f_tp = pool.submit(fetch_twse, d), pool.submit(update.download, "上櫃", d)
             try:
-                tw, holiday = fetch_twse(d)
+                tw, holiday = f_tw.result()
             except RuntimeError as e:
                 print(f"停止：{e}")
                 break
+            try:
+                tp = f_tp.result()
+            except RuntimeError as e:
+                print(f"  {d} 上櫃抓取失敗，之後再補：{e}")
+                tp = {}
             st.save_day(d, "上市", tw)  # 休市也記下來（0 筆），不再重抓
+            secs.append(time.monotonic() - t1)
             if tw:
-                try:
-                    tp = update.download("上櫃", d)
-                except RuntimeError as e:
-                    print(f"  {d} 上櫃抓取失敗，之後再補：{e}")
-                    tp = {}
                 if tp:
                     st.save_day(d, "上櫃", tp)
                 else:
                     tp_miss += 1
                 done += 1
-                if done % 20 == 0:
-                    print(f"  已補到 {d}（這次 {done} 個交易日）")
+                if done % 10 == 0:
+                    print(f"  已補到 {d}（這次 {done} 個交易日，平均每天 {sum(secs) / len(secs):.0f} 秒）")
         d -= dt.timedelta(days=1)
 
+    pool.shutdown(wait=False, cancel_futures=True)
     now_oldest = min(x for (x, m) in st.cal if m == "上市")
     total = sum(1 for (x, m), (n, _) in st.cal.items() if m == "上市" and n > 0)
     print(f"這次補了 {done} 個交易日（上櫃缺 {tp_miss} 天），現在最舊 {now_oldest}，共 {total} 個交易日。"

@@ -27,15 +27,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: 抓資料並選股
+      - name: 抓新資料（最多 25 分鐘，超過就先用已有的資料）
+        continue-on-error: true
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: timeout 25m python update.py --site site
+      - name: 選股並準備網頁
+        if: ${{ !cancelled() }}
+        env:
+          PYTHONUNBUFFERED: "1"
         run: |
           mkdir -p site
           cp -r index.html manifest.webmanifest icons site/
-          python update.py --site site
-      - name: 凹洞量後旱地拔蔥第一根選股
-        run: python dimple_breakout.py --site site
-      - name: 個股 K 線資料（網頁點開用）
-        run: python site_stocks.py --site site
+          python update.py --no-update --site site
+          python dimple_breakout.py --site site
+          python site_stocks.py --site site
       - name: 把新資料存回專案
         if: always()   # 就算中途失敗，已經抓到的日子也先存起來
         run: |
@@ -49,8 +55,11 @@ jobs:
             git push
           fi
       - uses: actions/configure-pages@v5
+        if: ${{ !cancelled() }}
       - uses: actions/upload-pages-artifact@v3
+        if: ${{ !cancelled() }}
         with:
           path: site
       - id: deploy
+        if: ${{ !cancelled() }}
         uses: actions/deploy-pages@v4

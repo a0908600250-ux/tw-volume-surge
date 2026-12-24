@@ -2,8 +2,14 @@ name: 補歷史資料（十年）
 
 on:
   schedule:
-    # 每 2 小時一次（避開台灣 17:00 的每日選股）。補完以後每次幾秒就結束。
-    - cron: "20 10,12,14,16,18,20,22,0,2,4 * * *"
+    # 一天 7 次、每次最多 150 分鐘，避開台灣 17:00 的每日選股。補完以後每次幾秒就結束。
+    - cron: "15 10 * * *"
+    - cron: "0 13 * * *"
+    - cron: "45 15 * * *"
+    - cron: "30 18 * * *"
+    - cron: "15 21 * * *"
+    - cron: "0 0 * * *"
+    - cron: "45 2 * * *"
   workflow_dispatch:
 
 permissions:
@@ -16,14 +22,16 @@ concurrency:
 jobs:
   backfill:
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: 往回補資料（最多 80 分鐘）
-        run: python backfill.py --years 10 --minutes 80
+      - name: 往回補資料（最多 150 分鐘）
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python backfill.py --years 10 --minutes 150
       - name: 把補到的資料存回專案
         if: always()
         run: |
