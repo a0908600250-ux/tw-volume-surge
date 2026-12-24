@@ -132,12 +132,12 @@ class Store:
 
 
 # ---------------------------------------------------------------- 下載與解析
-def _get_json(url: str, retries: int = 3):
+def _get_json(url: str, retries: int = 5):
     last = None
     for i in range(retries):
         try:
             req = urllib.request.Request(url, headers=HEADERS)
-            with urllib.request.urlopen(req, timeout=30) as r:
+            with urllib.request.urlopen(req, timeout=60) as r:
                 raw = r.read().decode("utf-8", errors="replace")
             return json.loads(raw) if raw.strip() else {}
         except Exception as e:  # noqa: BLE001
@@ -227,7 +227,15 @@ def update(st: Store, end: dt.date, min_days: int, today: dt.date, log=print, fe
         if d.weekday() < 5:
             tw_rows = st.rows(d, "上市")
             if tw_rows is None:
-                tw = fetch("上市", d)
+                try:
+                    tw = fetch("上市", d)
+                except RuntimeError as e:
+                    log(f"  {d}  上市抓取逾時，下次再補：{e}")
+                    misses += 1
+                    if misses > 15:
+                        raise RuntimeError("連續 15 個工作日抓不到資料，請檢查資料來源。")
+                    d -= dt.timedelta(days=1)
+                    continue
                 if tw:
                     st.save_day(d, "上市", tw)
                     tw_rows, misses, new = len(tw), 0, new + 1
@@ -238,7 +246,11 @@ def update(st: Store, end: dt.date, min_days: int, today: dt.date, log=print, fe
                     if misses > 15:
                         raise RuntimeError("連續 15 個工作日抓不到資料，請檢查資料來源。")
             if tw_rows and st.rows(d, "上櫃") is None:
-                tp = fetch("上櫃", d)
+                try:
+                    tp = fetch("上櫃", d)
+                except RuntimeError as e:
+                    log(f"  {d}  上櫃抓取逾時，下次再補：{e}")
+                    tp = {}
                 if tp:
                     st.save_day(d, "上櫃", tp)
                 log(f"  {d}  上市 {tw_rows} 檔  上櫃 {len(tp)} 檔"
