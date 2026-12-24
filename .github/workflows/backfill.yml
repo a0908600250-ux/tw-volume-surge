@@ -16,7 +16,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: tw-volume-surge   # 和每日選股排隊，不會同時改資料
+  group: tw-backfill   # 自己排隊；不和每日選股搶，避免把排隊中的每日選股擠掉
   cancel-in-progress: false
 
 jobs:
@@ -42,5 +42,5 @@ jobs:
             echo "沒有新資料"
           else
             git commit -q -m "補歷史資料 $(TZ=Asia/Taipei date +%F' '%H:%M)"
-            git pull --rebase -q && git push
+            for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; sleep 15; done
           fi

@@ -52,7 +52,7 @@ jobs:
             echo "沒有新資料"
           else
             git commit -m "資料更新 $(TZ=Asia/Taipei date +%F)"
-            git push
+            for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; sleep 15; done
           fi
       - uses: actions/configure-pages@v5
         if: ${{ !cancelled() }}
