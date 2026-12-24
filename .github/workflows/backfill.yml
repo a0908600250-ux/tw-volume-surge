@@ -1,0 +1,38 @@
+name: 補歷史資料（十年）
+
+on:
+  schedule:
+    # 每 2 小時一次（避開台灣 17:00 的每日選股）。補完以後每次幾秒就結束。
+    - cron: "20 10,12,14,16,18,20,22,0,2,4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tw-volume-surge   # 和每日選股排隊，不會同時改資料
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 往回補資料（最多 80 分鐘）
+        run: python backfill.py --years 10 --minutes 80
+      - name: 把補到的資料存回專案
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "沒有新資料"
+          else
+            git commit -q -m "補歷史資料 $(TZ=Asia/Taipei date +%F' '%H:%M)"
+            git pull --rebase -q && git push
+          fi

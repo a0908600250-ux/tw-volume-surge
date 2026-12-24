@@ -2,95 +2,508 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>台股爆量選股</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>台股選股看板</title>
+<meta name="theme-color" content="#c2410c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="台股選股">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
-  :root { color-scheme: light dark; --line: #8884; --muted: #888; --accent: #d9480f; }
-  body { font-family: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
-         margin: 0 auto; max-width: 900px; padding: 16px; line-height: 1.5; }
-  h1 { font-size: 1.4rem; margin: 0 0 4px; }
-  .meta { color: var(--muted); font-size: .9rem; margin-bottom: 12px; }
-  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
-  select, input { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;
-                  background: transparent; color: inherit; }
-  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
-  th { cursor: pointer; user-select: none; font-weight: 600; }
-  th.num, td.num { text-align: right; }
-  th .arrow { color: var(--muted); font-size: .8em; }
-  td.ratio { font-weight: 600; color: var(--accent); }
-  .empty { padding: 24px 0; color: var(--muted); }
-  .wrap { overflow-x: auto; }
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f6f8; --card: #ffffff; --text: #1d2129; --muted: #6b7280; --line: #e5e7eb;
+    --soft: #f1f3f5; --accent: #c2410c; --up: #e03131; --down: #2f9e44;
+    --ma5: #f08c00; --ma20: #1c7ed6; --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.05);
+    --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1115; --card: #181b21; --text: #e7e9ee; --muted: #9aa1ad; --line: #2a2f38;
+            --soft: #20242c; --accent: #ff8a4c; --up: #ff6b6b; --down: #51cf66; --ma20: #4dabf7;
+            --shadow: 0 1px 2px rgba(0,0,0,.4); }
+  }
+  * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; overflow-x: clip;
+         font: 16px/1.5 system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+         -webkit-font-smoothing: antialiased; }
+  button, select, input { font: inherit; color: inherit; }
+  button:focus-visible, select:focus-visible, input:focus-visible, .item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .page { max-width: 1080px; margin: 0 auto; padding: calc(14px + var(--sat)) 12px calc(32px + var(--sab)); }
+  header { margin-bottom: 14px; }
+  h1 { font-size: 1.35rem; margin: 0; letter-spacing: .02em; }
+  .sub { color: var(--muted); font-size: .85rem; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px;
+          box-shadow: var(--shadow); cursor: pointer; text-align: left; min-height: 96px; }
+  .card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset, var(--shadow); }
+  .card .label { font-size: .9rem; font-weight: 600; }
+  .card .count { font-size: 2rem; font-weight: 700; line-height: 1.1; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
+  .card .count small { font-size: .85rem; font-weight: 500; color: var(--muted); margin-left: 4px; }
+  .card .rule { color: var(--muted); font-size: .8rem; display: none; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+  .tabs { display: flex; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); z-index: 2; }
+  .tabs button { flex: 1; padding: 12px 8px; min-height: 48px; border: 0; background: transparent; color: var(--muted);
+                 cursor: pointer; border-bottom: 2px solid transparent; font-weight: 500; font-size: .95rem; }
+  .tabs button.on { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+  .desc { padding: 10px 14px; color: var(--muted); font-size: .82rem; border-bottom: 1px solid var(--line); background: var(--soft); }
+  .tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .tools select, .tools input { font-size: 16px; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line);
+                                border-radius: 10px; background: var(--soft); width: 100%; }
+  .tools input { grid-column: 1 / -1; }
+  .seg { display: flex; background: var(--soft); border-radius: 10px; padding: 3px; border: 1px solid var(--line); grid-column: 1 / -1; }
+  .seg button { flex: 1; min-height: 38px; border: 0; background: transparent; color: var(--muted); border-radius: 8px; cursor: pointer; font-size: .92rem; }
+  .seg button:disabled { opacity: .35; }
+  .seg button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.1); font-weight: 600; }
+  /* 手機：卡片清單 */
+  .list { display: block; }
+  .item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; width: 100%;
+          padding: 12px 14px; min-height: 64px; border: 0; border-bottom: 1px solid var(--line); background: transparent;
+          text-align: left; cursor: pointer; }
+  .item:last-child { border-bottom: 0; }
+  .item:active { background: var(--soft); }
+  .item .nm { font-weight: 600; font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .nm .cd { color: var(--muted); font-weight: 500; margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .item .big { text-align: right; font-weight: 700; font-size: 1.15rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .item .meta { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .sm { text-align: right; color: var(--muted); font-size: .78rem; }
+  .tag { font-size: .72rem; padding: 0 5px; border-radius: 4px; background: var(--soft); color: var(--muted); border: 1px solid var(--line); margin-left: 4px; vertical-align: 1px; font-weight: 500; }
+  .tablewrap { display: none; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .94rem; }
+  th, td { padding: 11px 12px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  th { font-size: .82rem; color: var(--muted); font-weight: 600; cursor: pointer; user-select: none; }
+  th .arrow { font-size: .75em; margin-left: 2px; }
+  .num { text-align: right; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: var(--soft); }
+  tbody tr:last-child td { border-bottom: 0; }
+  .code { font-weight: 600; } .hot { color: var(--accent); font-weight: 700; }
+  .up { color: var(--up); } .down { color: var(--down); }
+  .empty { padding: 40px 16px; text-align: center; color: var(--muted); }
+  .foot { color: var(--muted); font-size: .78rem; margin-top: 14px; text-align: center; padding: 0 8px; }
+  @media (min-width: 720px) {
+    .page { padding: 24px 20px 48px; }
+    header { display: flex; justify-content: space-between; align-items: flex-end; }
+    h1 { font-size: 1.5rem; }
+    .card { padding: 16px 18px; } .card .count { font-size: 2.2rem; } .card .rule { display: block; }
+    .tabs button { flex: none; padding: 12px 20px; }
+    .tools { display: flex; flex-wrap: wrap; align-items: center; padding: 12px 16px; }
+    .tools input { flex: 1; min-width: 160px; } .tools select { width: auto; }
+    .seg { display: inline-flex; } .seg button { flex: none; padding: 0 14px; }
+    #sortSel { display: none; }
+    .per { display: inline-flex; margin: 10px 16px 2px; }
+    .list { display: none; } .tablewrap { display: block; }
+  }
+  /* 個股：手機全螢幕 */
+  .sheet-bg { position: fixed; inset: 0; background: rgba(10,12,16,.45); z-index: 10; display: flex; }
+  .sheet-bg[hidden] { display: none; }
+  .sheet { background: var(--card); width: 100%; height: 100%; overflow: auto; overscroll-behavior: contain;
+           padding-bottom: var(--sab); animation: up .22s ease-out; }
+  @keyframes up { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+  .sheet-head { position: sticky; top: 0; z-index: 2; background: var(--card); display: flex; align-items: center; gap: 10px;
+                padding: calc(10px + var(--sat)) 12px 10px 6px; border-bottom: 1px solid var(--line); }
+  .back { border: 0; background: transparent; color: var(--accent); font-size: 1rem; min-width: 64px; min-height: 44px; cursor: pointer; font-weight: 600; }
+  .sheet-head .ttl { flex: 1; }
+  .sheet-head h2 { margin: 0; font-size: 1.12rem; line-height: 1.3; }
+  .sheet-head .px { font-size: .9rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 12px; }
+  .stat { background: var(--soft); border-radius: 10px; padding: 7px 9px; }
+  .stat span { display: block; font-size: .72rem; color: var(--muted); }
+  .stat b { font-variant-numeric: tabular-nums; font-size: .95rem; }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; padding: 0 14px; font-size: .76rem; color: var(--muted); }
+  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+  .hover { padding: 8px 14px 4px; font-size: .8rem; font-variant-numeric: tabular-nums; min-height: 3.2em; color: var(--muted); }
+  .hover b { color: var(--text); font-weight: 600; }
+  .per { margin: 10px 12px 2px; }
+  .per button { min-height: 44px; font-size: 1rem; }
+  .zoom { display: flex; gap: 6px; padding: 0 12px 6px; justify-content: flex-end; }
+  .zoom button { min-width: 44px; min-height: 36px; border: 1px solid var(--line); background: var(--soft); border-radius: 8px; cursor: pointer; font-size: .9rem; }
+  #chart { display: block; width: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #chart text { font-size: 11px; fill: var(--muted); font-family: inherit; }
+  .chart-wrap { padding: 0 6px 12px; }
+  .tip { padding: 0 14px 18px; color: var(--muted); font-size: .76rem; }
+  @media (min-width: 720px) {
+    .sheet-bg { align-items: center; justify-content: center; padding: 20px; }
+    .sheet { width: min(880px, 100%); height: auto; max-height: calc(100vh - 40px); border-radius: 18px;
+             box-shadow: 0 20px 60px rgba(0,0,0,.25); border: 1px solid var(--line); }
+    .sheet-head { padding: 12px 14px 12px 8px; }
+    .stats { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); padding: 12px 16px; }
+  }
 </style>
 </head>
 <body>
-<h1>台股爆量選股</h1>
-<div class="meta" id="meta">載入中…</div>
-<div class="bar">
-  <label>日期 <select id="date"></select></label>
-  <input id="q" type="search" placeholder="搜尋代號或名稱">
-  <label>市場 <select id="mkt"><option value="">全部</option><option>上市</option><option>上櫃</option></select></label>
+<div class="page">
+  <header>
+    <div>
+      <h1>台股選股看板</h1>
+      <div class="sub" id="updated">載入中…</div>
+    </div>
+    <div class="sub">上市、上櫃普通股・交易日 17:00 後更新</div>
+  </header>
+
+  <div class="cards" id="cards"></div>
+
+  <div class="panel">
+    <div class="tabs" id="tabs"></div>
+    <div class="desc" id="desc"></div>
+    <div class="tools">
+      <select id="date" aria-label="日期"></select>
+      <select id="sortSel" aria-label="排序"></select>
+      <input id="q" type="search" placeholder="搜尋代號或名稱" enterkeyhint="search">
+      <div class="seg" id="mkt">
+        <button data-v="" class="on">全部</button><button data-v="上市">上市</button><button data-v="上櫃">上櫃</button>
+      </div>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="tablewrap"><table><thead id="thead"></thead><tbody id="rows"></tbody></table></div>
+    <div class="empty" id="empty" hidden>這一天沒有符合條件的股票。</div>
+  </div>
+  <div class="foot">點股票可看 K 線與成交量。資料來源：臺灣證券交易所、證券櫃檯買賣中心。僅供參考，不構成投資建議。</div>
 </div>
-<div class="wrap">
-<table>
-  <thead><tr>
-    <th data-k="code">代號 <span class="arrow"></span></th>
-    <th data-k="name">名稱 <span class="arrow"></span></th>
-    <th data-k="market">市場 <span class="arrow"></span></th>
-    <th data-k="recent_lots" class="num">近期日均量(張) <span class="arrow"></span></th>
-    <th data-k="prior_lots" class="num">前期日均量(張) <span class="arrow"></span></th>
-    <th data-k="ratio" class="num">量比 <span class="arrow"></span></th>
-  </tr></thead>
-  <tbody id="rows"></tbody>
-</table>
+
+<div class="sheet-bg" id="sheetBg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+    <div class="sheet-head">
+      <button class="back" id="sClose" aria-label="返回">‹ 返回</button>
+      <div class="ttl"><h2 id="sTitle"></h2><div class="px" id="sPx"></div></div>
+    </div>
+    <div class="stats" id="sStats"></div>
+    <div class="legend">
+      <span><i style="background:var(--ma5)"></i><span id="lg5">5 日均線</span></span>
+      <span><i style="background:var(--ma20)"></i><span id="lg20">20 日均線</span></span>
+      <span><i style="background:var(--accent);opacity:.35;height:10px"></i>選股日</span>
+      <span id="lgDimple" hidden><i style="background:var(--ma20);height:8px;width:8px;border-radius:50%"></i>凹洞量</span>
+    </div>
+    <div class="hover" id="sHover"></div>
+    <div class="per seg" id="per">
+      <button data-v="d" class="on">日線</button><button data-v="w">週線</button><button data-v="m">月線</button>
+    </div>
+    <div class="zoom">
+      <button id="zOut" aria-label="縮小，看更多天">－</button>
+      <button id="zIn" aria-label="放大，看更少天">＋</button>
+      <button id="zReset">重設</button>
+    </div>
+    <div class="chart-wrap"><svg id="chart" role="img" aria-label="K 線與成交量圖"></svg></div>
+    <div class="tip">點一下看當期數字・左右拖曳看更早・兩指開合或滾輪縮放。週線、月線用日線合成，價格未做除權息還原。</div>
+  </div>
 </div>
-<div class="empty" id="empty" hidden>這一天沒有符合條件的股票。</div>
 
 <script>
-let data = null, sortKey = "ratio", sortDir = -1;
+{
 const $ = (id) => document.getElementById(id);
-const fmt = (n) => n == null ? "" : Number(n).toLocaleString("zh-TW", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+const n1 = (v) => v == null ? "" : Number(v).toLocaleString("zh-TW", { maximumFractionDigits: 1 });
+const n2 = (v) => v == null ? "" : Number(v).toLocaleString("zh-TW", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const md = (s) => s ? s.slice(5).replace("-", "/") : "";
+const HINT = "點一下圖上的 K 棒，看當天的開高低收與成交量";
+const STRATS = [
+  { id: "surge", name: "爆量選股", file: "data.json", sort: "ratio", big: "ratio",
+    rule: (d) => `近 ${d.recent_days} 日均量 ÷ 前 ${d.prior_days} 日均量 > ${d.threshold} 倍`,
+    desc: (d) => `近 ${d.recent_days} 個交易日的日均量，是再往前 ${d.prior_days} 個交易日日均量的 ${d.threshold} 倍以上。` +
+                 (d.recent_range ? `最新一次共檢查 ${d.checked} 檔。` : ""),
+    meta: (r) => `近期 ${n1(r.recent_lots)} 張・前期 ${n1(r.prior_lots)} 張`, sm: () => "量比",
+    cols: [
+      { k: "code", t: "代號", cls: "code" }, { k: "name", t: "名稱" }, { k: "market", t: "市場" },
+      { k: "recent_lots", t: "近期日均量(張)", num: true, f: n1 }, { k: "prior_lots", t: "前期日均量(張)", num: true, f: n1 },
+      { k: "ratio", t: "量比", num: true, f: (v) => "×" + n2(v), hot: true } ] },
+  { id: "dimple", name: "凹洞量＋旱地拔蔥", file: "dimple.json", sort: "vol_ratio", big: "vol_ratio",
+    rule: (d) => `凹洞量後，第一根漲 ≥ ${d.params.up}%、量 ≥ ${d.params.vol_mult} 倍的長紅`,
+    desc: (d) => { const p = d.params; return `當天漲 ${p.up}% 以上、量是前 ${p.base} 日均量 ${p.vol_mult} 倍以上；` +
+      `前 ${p.base} 日收盤高低差不到 ${p.range}%，且期間沒有別天這樣漲（第一根）；` +
+      `前 ${p.dimple_window} 日內有一天量縮到均量 ${p.dimple}% 以下（凹洞量）。`; },
+    meta: (r) => `收 ${n2(r.close)}・凹洞 ${md(r.dimple_date)}`, sm: (r) => `+${n2(r.change_pct)}%`,
+    cols: [
+      { k: "code", t: "代號", cls: "code" }, { k: "name", t: "名稱" }, { k: "market", t: "市場" },
+      { k: "close", t: "收盤", num: true, f: n2 }, { k: "change_pct", t: "漲幅", num: true, f: (v) => "+" + n2(v) + "%", cls: "up" },
+      { k: "volume_lots", t: "成交量(張)", num: true, f: n1 },
+      { k: "vol_ratio", t: "量 ÷ 20日均量", num: true, f: (v) => "×" + n2(v), hot: true },
+      { k: "dimple_date", t: "凹洞量日期", f: md } ] },
+];
+const state = { tab: 0, data: [], sortKey: null, sortDir: -1, mkt: "" };
+const fmtCol = (c, r) => c.f ? c.f(r[c.k]) : r[c.k];
+
+function renderCards() {
+  const box = $("cards"); box.replaceChildren();
+  STRATS.forEach((s, i) => {
+    const d = state.data[i];
+    const b = document.createElement("button"); b.className = "card" + (i === state.tab ? " on" : "");
+    const lab = document.createElement("div"); lab.className = "label"; lab.textContent = s.name;
+    const cnt = document.createElement("div"); cnt.className = "count";
+    const rule = document.createElement("div"); rule.className = "rule";
+    if (d) {
+      cnt.textContent = (d.runs[d.run_date] || []).length;
+      const sm = document.createElement("small"); sm.textContent = `檔・${md(d.run_date)}`; cnt.appendChild(sm);
+      rule.textContent = s.rule(d);
+    } else { cnt.textContent = "—"; rule.textContent = "資料累積中"; }
+    b.append(lab, cnt, rule); b.onclick = () => selectTab(i); box.appendChild(b);
+  });
+}
+
+function renderTabs() {
+  const box = $("tabs"); box.replaceChildren();
+  STRATS.forEach((s, i) => {
+    const b = document.createElement("button"); b.textContent = s.name; if (i === state.tab) b.className = "on";
+    b.onclick = () => selectTab(i); box.appendChild(b);
+  });
+}
+
+function fillSort() {
+  const s = STRATS[state.tab], sel = $("sortSel"); sel.replaceChildren();
+  for (const c of s.cols) if (c.num || c.k === "code") for (const dir of c.num ? [-1, 1] : [1]) {
+    const o = document.createElement("option"); o.value = `${c.k}|${dir}`;
+    o.textContent = `${c.t}${c.num ? (dir < 0 ? " 由大到小" : " 由小到大") : ""}`; sel.appendChild(o);
+  }
+  sel.value = `${state.sortKey}|${state.sortDir}`;
+}
+
+function selectTab(i) {
+  state.tab = i; state.sortKey = STRATS[i].sort; state.sortDir = -1;
+  const d = state.data[i], sel = $("date"); sel.replaceChildren();
+  if (d) for (const day of Object.keys(d.runs).sort().reverse()) {
+    const o = document.createElement("option"); o.value = day;
+    o.textContent = `${day}（${d.runs[day].length} 檔）`; sel.appendChild(o);
+  }
+  $("desc").textContent = d ? STRATS[i].desc(d) : "還沒有資料：這個策略需要約 41 個交易日的歷史，資料累積夠了就會出現。";
+  renderCards(); renderTabs(); fillSort(); render();
+}
 
 function render() {
-  const day = $("date").value, q = $("q").value.trim().toLowerCase(), mkt = $("mkt").value;
-  let rows = (data.runs[day] || []).filter(r =>
-    (!mkt || r.market === mkt) && (!q || r.code.includes(q) || r.name.toLowerCase().includes(q)));
-  rows.sort((a, b) => {
-    const x = a[sortKey], y = b[sortKey];
-    return (typeof x === "number" ? x - y : String(x).localeCompare(String(y), "zh-Hant")) * sortDir;
-  });
+  const s = STRATS[state.tab], d = state.data[state.tab];
+  const day = $("date").value, q = $("q").value.trim().toLowerCase();
+  let rows = d ? (d.runs[day] || []) : [];
+  rows = rows.filter(r => (!state.mkt || r.market === state.mkt) && (!q || r.code.includes(q) || r.name.toLowerCase().includes(q)));
+  const k = state.sortKey;
+  rows.sort((a, b) => (typeof a[k] === "number" ? a[k] - b[k] : String(a[k]).localeCompare(String(b[k]), "zh-Hant")) * state.sortDir);
+  // 手機卡片
+  const list = $("list"); list.replaceChildren();
+  const bigCol = s.cols.find(c => c.k === s.big);
+  for (const r of rows) {
+    const it = document.createElement("button"); it.className = "item";
+    const nm = document.createElement("div"); nm.className = "nm";
+    const cd = document.createElement("span"); cd.className = "cd"; cd.textContent = r.code;
+    const tg = document.createElement("span"); tg.className = "tag"; tg.textContent = r.market;
+    nm.append(cd, r.name, tg);
+    const big = document.createElement("div"); big.className = "big"; big.textContent = fmtCol(bigCol, r);
+    const meta = document.createElement("div"); meta.className = "meta"; meta.textContent = s.meta(r);
+    const sm = document.createElement("div"); sm.className = "sm"; sm.textContent = s.sm(r);
+    if (s.id === "dimple") sm.classList.add("up");
+    it.append(nm, big, meta, sm); it.onclick = () => openStock(r, s, day); list.appendChild(it);
+  }
+  // 電腦表格
+  const th = $("thead"); th.replaceChildren(); const tr0 = document.createElement("tr");
+  for (const c of s.cols) {
+    const h = document.createElement("th"); h.textContent = c.t; if (c.num) h.classList.add("num");
+    const a = document.createElement("span"); a.className = "arrow";
+    a.textContent = c.k === state.sortKey ? (state.sortDir > 0 ? "▲" : "▼") : ""; h.appendChild(a);
+    h.onclick = () => { if (state.sortKey === c.k) state.sortDir = -state.sortDir;
+      else { state.sortKey = c.k; state.sortDir = c.num ? -1 : 1; } fillSort(); render(); };
+    tr0.appendChild(h);
+  }
+  th.appendChild(tr0);
   const tb = $("rows"); tb.replaceChildren();
   for (const r of rows) {
     const tr = document.createElement("tr");
-    for (const [k, cls] of [["code"], ["name"], ["market"], ["recent_lots", "num"], ["prior_lots", "num"], ["ratio", "num ratio"]]) {
+    for (const c of s.cols) {
       const td = document.createElement("td");
-      if (cls) td.className = cls;
-      td.textContent = k === "ratio" ? "×" + r[k] : (cls ? fmt(r[k]) : r[k]);
-      tr.appendChild(td);
+      if (c.num) td.classList.add("num"); if (c.cls) td.classList.add(c.cls); if (c.hot) td.classList.add("hot");
+      td.textContent = fmtCol(c, r); tr.appendChild(td);
     }
-    tb.appendChild(tr);
+    tr.onclick = () => openStock(r, s, day); tb.appendChild(tr);
   }
   $("empty").hidden = rows.length > 0;
-  document.querySelectorAll("th").forEach(th =>
-    th.querySelector(".arrow").textContent = th.dataset.k === sortKey ? (sortDir > 0 ? "▲" : "▼") : "");
+  $("empty").textContent = d ? "這一天沒有符合條件的股票。" : "資料累積中。";
 }
 
-document.querySelectorAll("th").forEach(th => th.addEventListener("click", () => {
-  const k = th.dataset.k;
-  if (k === sortKey) sortDir = -sortDir; else { sortKey = k; sortDir = ["code", "name", "market"].includes(k) ? 1 : -1; }
-  render();
-}));
-["date", "q", "mkt"].forEach(id => $(id).addEventListener("input", render));
+$("date").addEventListener("change", render);
+$("q").addEventListener("input", render);
+$("sortSel").addEventListener("change", () => { const [k, d] = $("sortSel").value.split("|"); state.sortKey = k; state.sortDir = +d; render(); });
+$("mkt").querySelectorAll("button").forEach(b => b.onclick = () => {
+  state.mkt = b.dataset.v; $("mkt").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); render();
+});
 
-fetch("data.json", { cache: "no-store" }).then(r => r.json()).then(d => {
-  data = d;
-  const dates = Object.keys(d.runs).sort().reverse();
-  for (const day of dates) { const o = document.createElement("option"); o.value = o.textContent = day; $("date").appendChild(o); }
-  $("meta").textContent =
-    `條件：近 ${d.recent_days} 個交易日日均量 ÷ 前 ${d.prior_days} 個交易日日均量 > ${d.threshold} 倍。` +
-    `最新：近期 ${d.recent_range.join("～")}，前期 ${d.prior_range.join("～")}，檢查 ${d.checked} 檔。更新於 ${d.generated_at.replace("T", " ")}。`;
-  render();
-}).catch(() => { $("meta").textContent = "還沒有資料，等第一次自動執行完成後再來看。"; });
+// ---------------------------------------------------------------- 個股
+let cd = null;  // { bars, signal, dimple, start, count, sel }
+async function openStock(r, s, day) {
+  $("sTitle").textContent = `${r.code} ${r.name}`;
+  $("sPx").replaceChildren(); $("sStats").replaceChildren(); $("sHover").textContent = "載入中…";
+  $("lgDimple").hidden = s.id !== "dimple";
+  $("chart").replaceChildren(); $("sheetBg").hidden = false; document.body.style.overflow = "hidden";
+  const stats = [["選股日", day]];
+  for (const c of s.cols.slice(3)) stats.push([c.t, fmtCol(c, r)]);
+  if (r.base_range_pct != null) stats.push(["盤整高低差", n2(r.base_range_pct) + "%"]);
+  if (r.dimple_ratio != null) stats.push(["凹洞量 ÷ 均量", Math.round(r.dimple_ratio * 100) + "%"]);
+  for (const [k, v] of stats) {
+    const e = document.createElement("div"); e.className = "stat";
+    const a = document.createElement("span"); a.textContent = k; const b = document.createElement("b"); b.textContent = v;
+    e.append(a, b); $("sStats").appendChild(e);
+  }
+  try {
+    const j = await (await fetch(`stocks/${r.code}.json`, { cache: "no-store" })).json();
+    const conv = (a) => (a || []).map(([date, o, h, l, c, v]) => ({ date, o, h, l, c, v }));
+    const sets = { d: conv(j.d || j.bars), w: conv(j.w), m: conv(j.m) };
+    const bars = sets.d;
+    cd = { sets, signal: day, dimple: r.dimple_date };
+    setPer("d");
+    const last = bars[bars.length - 1], prev = bars[bars.length - 2];
+    if (last) {
+      const ch = prev ? (last.c / prev.c - 1) * 100 : 0;
+      const sp = document.createElement("span"); sp.className = ch > 0 ? "up" : ch < 0 ? "down" : "";
+      sp.textContent = `${n2(last.c)} ${ch > 0 ? "▲" : ch < 0 ? "▼" : ""}${n2(Math.abs(ch))}%`;
+      $("sPx").append(sp, `　${md(last.date)} 收盤・${r.market}`);
+    }
+    $("sHover").textContent = HINT;
+    draw();
+  } catch (e) { $("sHover").textContent = "這檔的 K 線資料還沒準備好。"; }
+}
+const UNIT = { d: "日", w: "週", m: "月" };
+function setPer(p) {
+  if (!cd || !cd.sets[p].length) return;
+  cd.per = p; cd.bars = cd.sets[p]; cd.sel = null; cd.m5 = ma(cd.bars, 5); cd.m20 = ma(cd.bars, 20);
+  const at = (date) => { if (!date) return -1; const i = cd.bars.findIndex(b => b.date >= date); return i; };
+  cd.sigIdx = at(cd.signal); cd.dimIdx = at(cd.dimple);
+  $("per").querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.v === p); b.disabled = !cd.sets[b.dataset.v].length; });
+  $("lg5").textContent = `5 ${UNIT[p]}均線`; $("lg20").textContent = `20 ${UNIT[p]}均線`;
+  $("lgDimple").hidden = !cd.dimple || p !== "d";
+  resetView(); if ($("sHover").textContent !== "載入中…") $("sHover").textContent = HINT; draw();
+}
+$("per").querySelectorAll("button").forEach(b => b.onclick = () => setPer(b.dataset.v));
+function closeSheet() { $("sheetBg").hidden = true; document.body.style.overflow = ""; cd = null; }
+$("sClose").onclick = closeSheet;
+$("sheetBg").addEventListener("click", (e) => { if (e.target === $("sheetBg")) closeSheet(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+const ro = new ResizeObserver(() => { if (cd) draw(); }); ro.observe($("chart").parentElement);
+
+function ma(bars, n) {
+  return bars.map((_, i) => i + 1 < n ? null : bars.slice(i + 1 - n, i + 1).reduce((s, b) => s + b.c, 0) / n);
+}
+const MIN_BARS = 15;
+function clampView() {
+  const N = cd.bars.length;
+  cd.count = Math.max(Math.min(MIN_BARS, N), Math.min(N, Math.round(cd.count)));
+  cd.start = Math.max(0, Math.min(N - cd.count, Math.round(cd.start)));
+}
+function resetView() {
+  const N = cd.bars.length, w = $("chart").parentElement.clientWidth, sm = w < 560;
+  cd.count = Math.min(N, { d: sm ? 45 : 80, w: sm ? 40 : 78, m: sm ? 36 : 72 }[cd.per]); cd.start = N - cd.count; clampView();
+}
+function zoomBy(f, anchor) {
+  const a = anchor == null ? cd.start + cd.count : anchor, frac = (a - cd.start) / cd.count;
+  cd.count = cd.count * f; cd.start = a - frac * cd.count; clampView(); draw();
+}
+$("zIn").onclick = () => cd && zoomBy(0.75);
+$("zOut").onclick = () => cd && zoomBy(1 / 0.75);
+$("zReset").onclick = () => { if (cd) { resetView(); draw(); } };
+
+let geo = null;
+function draw() {
+  const svg = $("chart"), NS = "http://www.w3.org/2000/svg";
+  const W = svg.clientWidth || svg.parentElement.clientWidth - 12 || 360, small = W < 560;
+  const H = small ? 380 : 420, padL = 4, padR = small ? 42 : 54, top = 20;
+  const priceH = Math.round(H * 0.6), gap = 28, volTop = top + priceH + gap, volH = H - volTop - 22;
+  const { bars, start, count, per } = cd;
+  const lab = (d) => per === "m" ? d.slice(0, 7).replace("-", "/") : md(d);
+  const vis = bars.slice(start, start + count), m5 = cd.m5.slice(start, start + count), m20 = cd.m20.slice(start, start + count);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H); svg.replaceChildren();
+  const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
+  const cs = getComputedStyle(document.documentElement), col = (v) => cs.getPropertyValue(v).trim();
+  const UP = col("--up"), DN = col("--down"), LINE = col("--line"), ACC = col("--accent"), BLUE = col("--ma20");
+  const n = vis.length, cw = (W - padL - padR) / n, bw = Math.max(1.2, Math.min(16, cw * 0.68));
+  const ml = [...m5, ...m20].filter(v => v != null);
+  let lo = Math.min(...vis.map(b => b.l), ...ml), hi = Math.max(...vis.map(b => b.h), ...ml);
+  const padP = (hi - lo) * 0.08 || hi * 0.02; lo -= padP; hi += padP;
+  const y = (p) => top + (hi - p) / (hi - lo) * priceH;
+  const vmax = Math.max(...vis.map(b => b.v)) || 1, yv = (v) => volTop + volH - v / vmax * volH;
+  const x = (i) => padL + cw * i + cw / 2;
+  geo = { W, padL, padR, cw, n, x };
+  for (let k = 0; k <= 4; k++) {
+    const p = lo + (hi - lo) * k / 4, yy = y(p);
+    el("line", { x1: padL, x2: W - padR, y1: yy, y2: yy, stroke: LINE, "stroke-width": 1 });
+    el("text", { x: W - padR + 5, y: yy + 4 }).textContent = p >= 100 ? p.toFixed(0) : p.toFixed(p >= 10 ? 1 : 2);
+  }
+  el("line", { x1: padL, x2: W - padR, y1: volTop + volH, y2: volTop + volH, stroke: LINE });
+  el("text", { x: W - padR + 5, y: volTop + 8 }).textContent = vmax >= 10000 ? (vmax / 1000).toFixed(0) + "千" : String(Math.round(vmax));
+  el("text", { x: padL + 2, y: volTop - 9 }).textContent = "成交量（張）";
+  vis.forEach((b, i) => {
+    if (start + i === cd.sigIdx) el("rect", { x: x(i) - cw / 2, y: top - 8, width: Math.max(cw, 3), height: volTop + volH - top + 8, fill: ACC, opacity: .14 });
+  });
+  const step = Math.ceil(n / (small ? 4 : 7));
+  for (let i = n - 1; i >= 0; i -= step) el("text", { x: Math.max(16, x(i)), y: H - 4, "text-anchor": "middle" }).textContent = lab(vis[i].date);
+  vis.forEach((b, i) => {
+    const gi = start + i, prevC = gi > 0 ? bars[gi - 1].c : b.o;
+    const up = b.c > b.o || (b.c === b.o && b.c >= prevC), color = up ? UP : DN;
+    el("rect", { x: x(i) - bw / 2, y: yv(b.v), width: bw, height: Math.max(1, volTop + volH - yv(b.v)), fill: color, opacity: .6 });
+    el("line", { x1: x(i), x2: x(i), y1: y(b.h), y2: y(b.l), stroke: color, "stroke-width": 1.1 });
+    const y1 = y(Math.max(b.o, b.c)), y2 = y(Math.min(b.o, b.c));
+    el("rect", { x: x(i) - bw / 2, y: y1, width: bw, height: Math.max(1, y2 - y1), fill: color });
+    if (per === "d" && start + i === cd.dimIdx) {
+      el("circle", { cx: x(i), cy: yv(b.v) - 7, r: 3.5, fill: BLUE });
+      el("text", { x: x(i), y: yv(b.v) - 14, "text-anchor": "middle", style: `fill:${BLUE};font-weight:600` }).textContent = "凹洞";
+    }
+  });
+  for (const [arr, c] of [[m5, col("--ma5")], [m20, BLUE]]) {
+    const pts = arr.map((v, i) => v == null ? null : `${x(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean);
+    if (pts.length > 1) el("polyline", { points: pts.join(" "), fill: "none", stroke: c, "stroke-width": 1.4, "stroke-linejoin": "round", opacity: .9 });
+  }
+  const si = cd.sel == null ? -1 : cd.sel - start;
+  if (si >= 0 && si < n) el("line", { x1: x(si), x2: x(si), y1: top - 8, y2: volTop + volH, stroke: col("--muted"), "stroke-dasharray": "3 3" });
+}
+function showInfo(gi) {
+  const b = cd.bars[gi]; cd.sel = gi;
+  const p = gi > 0 ? cd.bars[gi - 1].c : null, ch = p ? (b.c / p - 1) * 100 : null, cls = ch > 0 ? "up" : ch < 0 ? "down" : "";
+  const h = $("sHover"); h.replaceChildren();
+  const add = (label, val, c) => { h.append(label); const e = document.createElement("b"); e.textContent = val; if (c) e.className = c; h.append(e, "　"); };
+  add("", cd.per === "d" ? b.date : cd.per === "w" ? `週線（至 ${b.date}）` : `${b.date.slice(0, 7)} 月線`); add("開 ", n2(b.o)); add("高 ", n2(b.h)); add("低 ", n2(b.l)); add("收 ", n2(b.c), cls);
+  if (ch != null) add("", `${ch > 0 ? "+" : ""}${n2(ch)}%`, cls);
+  add("量 ", `${n1(b.v)} 張`);
+  draw();
+}
+// 觸控：點一下看數字、單指拖曳平移、兩指開合縮放；滑鼠：移動看數字、拖曳平移、滾輪縮放
+const ptrs = new Map(); let drag = null, pinch = null;
+const svgX = (ev) => { const r = $("chart").getBoundingClientRect(); return (ev.clientX - r.left) * geo.W / r.width; };
+const idxAt = (px) => cd.start + Math.max(0, Math.min(geo.n - 1, Math.floor((px - geo.padL) / geo.cw)));
+const chart = $("chart");
+chart.addEventListener("pointerdown", (ev) => {
+  if (!cd) return; chart.setPointerCapture(ev.pointerId); ptrs.set(ev.pointerId, ev.clientX);
+  if (ptrs.size === 1) drag = { x0: ev.clientX, start0: cd.start, moved: false };
+  if (ptrs.size === 2) { const xs = [...ptrs.values()]; pinch = { d0: Math.abs(xs[0] - xs[1]) || 1, count0: cd.count,
+    anchor: idxAt(svgX({ clientX: (xs[0] + xs[1]) / 2 })) }; drag = null; }
+});
+chart.addEventListener("pointermove", (ev) => {
+  if (!cd || !geo) return;
+  if (ptrs.has(ev.pointerId)) ptrs.set(ev.pointerId, ev.clientX);
+  if (pinch && ptrs.size === 2) {
+    const xs = [...ptrs.values()], d = Math.abs(xs[0] - xs[1]) || 1;
+    const target = pinch.count0 * pinch.d0 / d, f = target / cd.count; zoomBy(f, pinch.anchor); return;
+  }
+  if (drag) {
+    const r = chart.getBoundingClientRect(), dx = (ev.clientX - drag.x0) * geo.W / r.width;
+    if (Math.abs(ev.clientX - drag.x0) > 6) drag.moved = true;
+    if (drag.moved) { cd.start = drag.start0 - Math.round(dx / geo.cw); clampView(); draw(); }
+    return;
+  }
+  if (ev.pointerType === "mouse") showInfo(idxAt(svgX(ev)));
+});
+const endPtr = (ev) => {
+  if (!cd) return;
+  if (drag && !drag.moved && ptrs.size === 1) showInfo(idxAt(svgX(ev)));
+  ptrs.delete(ev.pointerId); if (ptrs.size < 2) pinch = null; if (ptrs.size === 0) drag = null;
+};
+chart.addEventListener("pointerup", endPtr); chart.addEventListener("pointercancel", endPtr);
+chart.addEventListener("wheel", (ev) => { if (!cd || !geo) return; ev.preventDefault();
+  zoomBy(ev.deltaY > 0 ? 1.15 : 1 / 1.15, idxAt(svgX(ev))); }, { passive: false });
+
+// ---------------------------------------------------------------- 載入
+Promise.all(STRATS.map(s => fetch(s.file, { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null))).then(list => {
+  state.data = list;
+  const ok = list.filter(Boolean), times = ok.map(d => d.generated_at).sort(), dates = ok.map(d => d.run_date).sort();
+  $("updated").textContent = ok.length
+    ? `資料日期 ${dates[dates.length - 1]}・更新於 ${times[times.length - 1].replace("T", " ").replace("+08:00", "")}`
+    : "還沒有資料，等第一次自動執行完成後再來看。";
+  selectTab(list[0] || !list[1] ? 0 : 1);
+});
+}
 </script>
 </body>
 </html>
