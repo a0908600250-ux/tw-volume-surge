@@ -42,6 +42,7 @@ jobs:
           python update.py --no-update --site site
           python dimple_breakout.py --site site
           python site_stocks.py --site site
+          python industry.py --site site || echo "產業別沒加上，網頁照常更新"
       - name: 把新資料存回專案
         if: always()   # 就算中途失敗，已經抓到的日子也先存起來
         run: |

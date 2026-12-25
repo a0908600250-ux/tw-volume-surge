@@ -52,7 +52,7 @@
   .tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
   .tools select, .tools input { font-size: 16px; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line);
                                 border-radius: 10px; background: var(--soft); width: 100%; }
-  .tools input { grid-column: 1 / -1; }
+  .tools input, .tools #ind { grid-column: 1 / -1; }
   .seg { display: flex; background: var(--soft); border-radius: 10px; padding: 3px; border: 1px solid var(--line); grid-column: 1 / -1; }
   .seg button { flex: 1; min-height: 38px; border: 0; background: transparent; color: var(--muted); border-radius: 8px; cursor: pointer; font-size: .92rem; }
   .seg button:disabled { opacity: .35; }
@@ -91,7 +91,7 @@
     .card { padding: 16px 18px; } .card .count { font-size: 2.2rem; } .card .rule { display: block; }
     .tabs button { flex: none; padding: 12px 20px; }
     .tools { display: flex; flex-wrap: wrap; align-items: center; padding: 12px 16px; }
-    .tools input { flex: 1; min-width: 160px; } .tools select { width: auto; }
+    .tools input { flex: 1; min-width: 160px; } .tools select { width: auto; } .tools #ind { max-width: 220px; }
     .seg { display: inline-flex; } .seg button { flex: none; padding: 0 14px; }
     #sortSel { display: none; }
     .per { display: inline-flex; margin: 10px 16px 2px; }
@@ -153,7 +153,8 @@
     <div class="tools">
       <select id="date" aria-label="日期"></select>
       <select id="sortSel" aria-label="排序"></select>
-      <input id="q" type="search" placeholder="搜尋代號或名稱" enterkeyhint="search">
+      <select id="ind" aria-label="產業別"><option value="">全部產業</option></select>
+      <input id="q" type="search" placeholder="搜尋代號、名稱或產業" enterkeyhint="search">
       <div class="seg" id="mkt">
         <button data-v="" class="on">全部</button><button data-v="上市">上市</button><button data-v="上櫃">上櫃</button>
       </div>
@@ -204,9 +205,9 @@ const STRATS = [
     rule: (d) => `近 ${d.recent_days} 日均量 ÷ 前 ${d.prior_days} 日均量 > ${d.threshold} 倍`,
     desc: (d) => `近 ${d.recent_days} 個交易日的日均量，是再往前 ${d.prior_days} 個交易日日均量的 ${d.threshold} 倍以上。` +
                  (d.recent_range ? `最新一次共檢查 ${d.checked} 檔。` : ""),
-    meta: (r) => `近期 ${n1(r.recent_lots)} 張・前期 ${n1(r.prior_lots)} 張`, sm: () => "量比",
+    meta: (r) => `${r.industry ? r.industry + "・" : ""}近期 ${n1(r.recent_lots)}・前期 ${n1(r.prior_lots)} 張`, sm: () => "量比",
     cols: [
-      { k: "code", t: "代號", cls: "code" }, { k: "name", t: "名稱" }, { k: "market", t: "市場" },
+      { k: "code", t: "代號", cls: "code" }, { k: "name", t: "名稱" }, { k: "market", t: "市場" }, { k: "industry", t: "產業", f: (v) => v || "—" },
       { k: "recent_lots", t: "近期日均量(張)", num: true, f: n1 }, { k: "prior_lots", t: "前期日均量(張)", num: true, f: n1 },
       { k: "ratio", t: "量比", num: true, f: (v) => "×" + n2(v), hot: true } ] },
   { id: "dimple", name: "凹洞量＋旱地拔蔥", file: "dimple.json", sort: "vol_ratio", big: "vol_ratio",
@@ -214,9 +215,9 @@ const STRATS = [
     desc: (d) => { const p = d.params; return `當天漲 ${p.up}% 以上、量是前 ${p.base} 日均量 ${p.vol_mult} 倍以上；` +
       `前 ${p.base} 日收盤高低差不到 ${p.range}%，且期間沒有別天這樣漲（第一根）；` +
       `前 ${p.dimple_window} 日內有一天量縮到均量 ${p.dimple}% 以下（凹洞量）。`; },
-    meta: (r) => `收 ${n2(r.close)}・凹洞 ${md(r.dimple_date)}`, sm: (r) => `+${n2(r.change_pct)}%`,
+    meta: (r) => `${r.industry ? r.industry + "・" : ""}收 ${n2(r.close)}・凹洞 ${md(r.dimple_date)}`, sm: (r) => `+${n2(r.change_pct)}%`,
     cols: [
-      { k: "code", t: "代號", cls: "code" }, { k: "name", t: "名稱" }, { k: "market", t: "市場" },
+      { k: "code", t: "代號", cls: "code" }, { k: "name", t: "名稱" }, { k: "market", t: "市場" }, { k: "industry", t: "產業", f: (v) => v || "—" },
       { k: "close", t: "收盤", num: true, f: n2 }, { k: "change_pct", t: "漲幅", num: true, f: (v) => "+" + n2(v) + "%", cls: "up" },
       { k: "volume_lots", t: "成交量(張)", num: true, f: n1 },
       { k: "vol_ratio", t: "量 ÷ 20日均量", num: true, f: (v) => "×" + n2(v), hot: true },
@@ -261,6 +262,7 @@ function fillSort() {
 
 function selectTab(i) {
   state.tab = i; state.sortKey = STRATS[i].sort; state.sortDir = -1;
+  $("ind").value = ""; $("ind").dataset.sig = "";
   const d = state.data[i], sel = $("date"); sel.replaceChildren();
   if (d) for (const day of Object.keys(d.runs).sort().reverse()) {
     const o = document.createElement("option"); o.value = day;
@@ -272,11 +274,13 @@ function selectTab(i) {
 
 function render() {
   const s = STRATS[state.tab], d = state.data[state.tab];
-  const day = $("date").value, q = $("q").value.trim().toLowerCase();
+  const day = $("date").value, q = $("q").value.trim().toLowerCase(), ind = $("ind").value;
   let rows = d ? (d.runs[day] || []) : [];
-  rows = rows.filter(r => (!state.mkt || r.market === state.mkt) && (!q || r.code.includes(q) || r.name.toLowerCase().includes(q)));
+  fillInd(rows);
+  rows = rows.filter(r => (!state.mkt || r.market === state.mkt) && (!ind || r.industry === ind) &&
+    (!q || r.code.includes(q) || r.name.toLowerCase().includes(q) || (r.industry || "").includes(q)));
   const k = state.sortKey;
-  rows.sort((a, b) => (typeof a[k] === "number" ? a[k] - b[k] : String(a[k]).localeCompare(String(b[k]), "zh-Hant")) * state.sortDir);
+  rows.sort((a, b) => (typeof a[k] === "number" ? a[k] - b[k] : String(a[k] ?? "").localeCompare(String(b[k] ?? ""), "zh-Hant")) * state.sortDir);
   // 手機卡片
   const list = $("list"); list.replaceChildren();
   const bigCol = s.cols.find(c => c.k === s.big);
@@ -317,6 +321,19 @@ function render() {
   $("empty").textContent = d ? "這一天沒有符合條件的股票。" : "資料累積中。";
 }
 
+function fillInd(rows) {
+  const sel = $("ind"), keep = sel.value, cnt = {};
+  for (const r of rows) if (r.industry) cnt[r.industry] = (cnt[r.industry] || 0) + 1;
+  const names = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b, "zh-Hant"));
+  const sig = names.map(n => n + cnt[n]).join("|");
+  if (sel.dataset.sig === sig) return;
+  sel.dataset.sig = sig; sel.replaceChildren();
+  const all = document.createElement("option"); all.value = ""; all.textContent = `全部產業（${names.length} 類）`; sel.appendChild(all);
+  for (const n of names) { const o = document.createElement("option"); o.value = n; o.textContent = `${n}（${cnt[n]}）`; sel.appendChild(o); }
+  sel.value = cnt[keep] ? keep : "";
+  sel.hidden = names.length === 0;
+}
+$("ind").addEventListener("change", render);
 $("date").addEventListener("change", render);
 $("q").addEventListener("input", render);
 $("sortSel").addEventListener("change", () => { const [k, d] = $("sortSel").value.split("|"); state.sortKey = k; state.sortDir = +d; render(); });
