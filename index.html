@@ -67,8 +67,9 @@
   .item .nm { font-weight: 600; font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .item .nm .cd { color: var(--muted); font-weight: 500; margin-right: 6px; font-variant-numeric: tabular-nums; }
   .item .big { text-align: right; font-weight: 700; font-size: 1.15rem; color: var(--accent); font-variant-numeric: tabular-nums; }
-  .item .meta { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .item .sm { text-align: right; color: var(--muted); font-size: .78rem; }
+  .item .meta { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; line-height: 1.45; }
+  .item .meta .ind { color: var(--text); opacity: .75; }
+  .item .sm { align-self: end; text-align: right; color: var(--muted); font-size: .78rem; }
   .item .sm.up { color: var(--up); font-weight: 600; }
   .tag { font-size: .72rem; padding: 0 5px; border-radius: 4px; background: var(--soft); color: var(--muted); border: 1px solid var(--line); margin-left: 4px; vertical-align: 1px; font-weight: 500; }
   .tablewrap { display: none; overflow-x: auto; }
@@ -198,6 +199,8 @@
 const $ = (id) => document.getElementById(id);
 const n1 = (v) => v == null ? "" : Number(v).toLocaleString("zh-TW", { maximumFractionDigits: 1 });
 const n2 = (v) => v == null ? "" : Number(v).toLocaleString("zh-TW", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const cap = (v) => v == null ? "—" : Number(v).toLocaleString("zh-TW", { maximumFractionDigits: v >= 100 ? 0 : v >= 10 ? 1 : 2 });
+const tagLine = (r) => [r.industry, r.capital_e != null ? `資本額 ${cap(r.capital_e)} 億` : ""].filter(Boolean).join("・");
 const md = (s) => s ? s.slice(5).replace("-", "/") : "";
 const HINT = "點一下圖上的 K 棒，看當天的開高低收與成交量";
 const STRATS = [
@@ -205,9 +208,9 @@ const STRATS = [
     rule: (d) => `近 ${d.recent_days} 日均量 ÷ 前 ${d.prior_days} 日均量 > ${d.threshold} 倍`,
     desc: (d) => `近 ${d.recent_days} 個交易日的日均量，是再往前 ${d.prior_days} 個交易日日均量的 ${d.threshold} 倍以上。` +
                  (d.recent_range ? `最新一次共檢查 ${d.checked} 檔。` : ""),
-    meta: (r) => `${r.industry ? r.industry + "・" : ""}近期 ${n1(r.recent_lots)}・前期 ${n1(r.prior_lots)} 張`, sm: () => "量比",
+    meta: (r) => `近期 ${n1(r.recent_lots)}・前期 ${n1(r.prior_lots)} 張`, sm: () => "量比",
     cols: [
-      { k: "code", t: "代號", cls: "code" }, { k: "name", t: "名稱" }, { k: "market", t: "市場" }, { k: "industry", t: "產業", f: (v) => v || "—" },
+      { k: "code", t: "代號", cls: "code" }, { k: "name", t: "名稱" }, { k: "market", t: "市場" }, { k: "industry", t: "產業", f: (v) => v || "—" }, { k: "capital_e", t: "資本額(億)", num: true, f: cap },
       { k: "recent_lots", t: "近期日均量(張)", num: true, f: n1 }, { k: "prior_lots", t: "前期日均量(張)", num: true, f: n1 },
       { k: "ratio", t: "量比", num: true, f: (v) => "×" + n2(v), hot: true } ] },
   { id: "dimple", name: "凹洞量＋旱地拔蔥", file: "dimple.json", sort: "vol_ratio", big: "vol_ratio",
@@ -215,9 +218,9 @@ const STRATS = [
     desc: (d) => { const p = d.params; return `當天漲 ${p.up}% 以上、量是前 ${p.base} 日均量 ${p.vol_mult} 倍以上；` +
       `前 ${p.base} 日收盤高低差不到 ${p.range}%，且期間沒有別天這樣漲（第一根）；` +
       `前 ${p.dimple_window} 日內有一天量縮到均量 ${p.dimple}% 以下（凹洞量）。`; },
-    meta: (r) => `${r.industry ? r.industry + "・" : ""}收 ${n2(r.close)}・凹洞 ${md(r.dimple_date)}`, sm: (r) => `+${n2(r.change_pct)}%`,
+    meta: (r) => `收 ${n2(r.close)}・凹洞 ${md(r.dimple_date)}`, sm: (r) => `+${n2(r.change_pct)}%`,
     cols: [
-      { k: "code", t: "代號", cls: "code" }, { k: "name", t: "名稱" }, { k: "market", t: "市場" }, { k: "industry", t: "產業", f: (v) => v || "—" },
+      { k: "code", t: "代號", cls: "code" }, { k: "name", t: "名稱" }, { k: "market", t: "市場" }, { k: "industry", t: "產業", f: (v) => v || "—" }, { k: "capital_e", t: "資本額(億)", num: true, f: cap },
       { k: "close", t: "收盤", num: true, f: n2 }, { k: "change_pct", t: "漲幅", num: true, f: (v) => "+" + n2(v) + "%", cls: "up" },
       { k: "volume_lots", t: "成交量(張)", num: true, f: n1 },
       { k: "vol_ratio", t: "量 ÷ 20日均量", num: true, f: (v) => "×" + n2(v), hot: true },
@@ -291,7 +294,10 @@ function render() {
     const tg = document.createElement("span"); tg.className = "tag"; tg.textContent = r.market;
     nm.append(cd, r.name, tg);
     const big = document.createElement("div"); big.className = "big"; big.textContent = fmtCol(bigCol, r);
-    const meta = document.createElement("div"); meta.className = "meta"; meta.textContent = s.meta(r);
+    const meta = document.createElement("div"); meta.className = "meta";
+    const tl = tagLine(r);
+    if (tl) { const t = document.createElement("span"); t.className = "ind"; t.textContent = tl; meta.append(t, document.createElement("br")); }
+    meta.append(s.meta(r));
     const sm = document.createElement("div"); sm.className = "sm"; sm.textContent = s.sm(r);
     if (s.id === "dimple") sm.classList.add("up");
     it.append(nm, big, meta, sm); it.onclick = () => openStock(r, s, day); list.appendChild(it);
