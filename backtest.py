@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""兩個選股策略的歷史回測：讀 data/daily 已存的每日行情，不另外抓資料。
+"""選股策略的歷史回測：讀 data/daily 已存的每日行情，不另外抓資料。
 
 策略（和每天的選股用同一套定義）：
   爆量         update.py：近 10 日均量 ÷ 前 40 日均量 > 3。名單會連續好幾天出現同一檔，
                回測只在「第一天上名單」（前一天還不符合）時進場。
   爆量≥100張   同上，再加前 40 日均量 ≥ 100 張。
   凹洞量拔蔥   dimple_breakout.py 的 screen_day，原封不動拿來用。
+  月量三年新高 monthly_high.py：當月到訊號日為止的成交量 > 前 35 個月每個月的量。同一個月
+               只在第一天符合時進場。資料最前面那個月可能不完整，不拿來比。
+               「全市場(月量同期間)」是同一段期間的不挑股對照組，因為這個策略要三年歷史才開始。
 
 進出場：訊號日收盤後選出 → 隔一個交易日「開盤價」買進 → 持有 N 個交易日後「收盤價」賣出
         （買進那天算第 1 天）。成本：買賣手續費各 0.1425%、賣出證交稅 0.3%。
@@ -141,6 +144,29 @@ def dimple_signals(days, C, V, P):
     return ok
 
 
+def monthly_signals(days, V, P, months=36):
+    """和 monthly_high.py 一樣的條件；回傳每天每檔是否符合。"""
+    mi = np.array([int(d[:4]) * 12 + int(d[5:7]) - 1 for d in days])
+    mi -= mi[0]
+    M, (T, K) = int(mi[-1]) + 1, V.shape
+    Vp = np.where(P, V, 0.0)
+    Mt = np.zeros((M, K))
+    np.add.at(Mt, mi, Vp)
+    prevmax = np.full((M, K), np.inf)
+    for j in range(months, M):          # 前 35 個月從第 1 個月起算（第 0 個月可能不完整）
+        prevmax[j] = Mt[j - (months - 1):j].max(axis=0)
+    cs = np.cumsum(Vp, axis=0)
+    start = np.searchsorted(mi, mi)      # 每天所在月份的第一天
+    mtd = cs - np.where(start[:, None] > 0, cs[np.maximum(start - 1, 0)], 0.0)
+    has = P.any(axis=0)
+    first_m = np.where(has, mi[np.argmax(P, axis=0)], M)
+    lo = mi - (months - 1)
+    ok = (mtd > prevmax[mi]) & (mtd > 0) & (first_m[None, :] <= lo[:, None])
+    first = ok.copy()
+    first[1:] &= ~(ok[:-1] & (mi[1:] == mi[:-1])[:, None])
+    return first, int(np.searchsorted(mi, months))
+
+
 def trades_for(sig, N, O, H, L, C, Cf, jump_cs):
     """sig：(T,K) 布林，訊號日。回傳每筆交易 (t, k, 淨報酬)，以及排除的筆數。"""
     T = len(C)
@@ -201,7 +227,7 @@ def market_baseline(N, O, H, L, C, Cf, P, jump_cs, start_t):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="兩個選股策略的歷史回測")
+    ap = argparse.ArgumentParser(description="選股策略的歷史回測")
     ap.add_argument("--hold", type=int, nargs="+", default=[5, 10, 20, 250])
     ap.add_argument("--start", default="1900-01-01", help="只用這天以後的資料")
     ap.add_argument("--data", default="data")
@@ -229,6 +255,8 @@ def main(argv=None):
         "爆量(前期均量≥100張)": first_days(surge_signals(V, P, min_prior_lots=100)),
         "凹洞量+旱地拔蔥第一根": dimple_signals(days, C, V, P),
     }
+    monthly, monthly_t = monthly_signals(days, V, P)
+    strategies["月量三年新高"] = monthly
     first_sig_t = 2 * 20 + 1 - 1
 
     results, all_trades = {}, []
@@ -254,6 +282,8 @@ def main(argv=None):
                 all_trades.append([name, N, days[t], keys[k][0], keys[k][1], names[keys[k]],
                                    days[t + 1], days[t + N], round(x * 100, 2)])
         res["全市場(不挑股)"] = market_baseline(N, O, H, L, C, Cf, P, jump_cs, first_sig_t)
+        if monthly_t < T - N - 1:
+            res["全市場(月量同期間)"] = market_baseline(N, O, H, L, C, Cf, P, jump_cs, monthly_t)
         results[N] = res
         print(f"持有 {N} 天完成", flush=True)
 

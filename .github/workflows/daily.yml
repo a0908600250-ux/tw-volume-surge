@@ -41,6 +41,7 @@ jobs:
           cp -r index.html manifest.webmanifest icons site/
           python update.py --no-update --site site
           python dimple_breakout.py --site site
+          python monthly_high.py --site site
           python site_stocks.py --site site
           python industry.py --site site || echo "產業別沒加上，網頁照常更新"
       - name: 把新資料存回專案

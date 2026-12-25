@@ -35,7 +35,7 @@
   header { margin-bottom: 14px; }
   h1 { font-size: 1.35rem; margin: 0; letter-spacing: .02em; }
   .sub { color: var(--muted); font-size: .85rem; }
-  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px;
           box-shadow: var(--shadow); cursor: pointer; text-align: left; min-height: 96px; }
   .card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset, var(--shadow); }
@@ -225,6 +225,21 @@ const STRATS = [
       { k: "volume_lots", t: "成交量(張)", num: true, f: n1 },
       { k: "vol_ratio", t: "量 ÷ 20日均量", num: true, f: (v) => "×" + n2(v), hot: true },
       { k: "dimple_date", t: "凹洞量日期", f: md } ] },
+  { id: "monthly", name: "月量三年新高", file: "monthly.json", sort: "avg_ratio", big: "avg_ratio",
+    rule: (d) => `本月成交量超過前 ${d.params.months - 1} 個月每個月`,
+    desc: (d) => `這個月到選股日為止的成交量，比前 ${d.params.months - 1} 個月每一個月都多，是近 ${d.params.months / 12} 年最高的一個月；` +
+      `只看上市櫃滿 ${d.params.months / 12} 年的股票。月初累積天數少，名單通常要到月中才變多。`,
+    meta: (r) => `本月 ${n1(r.month_lots)} 張・前高 ${r.prev_high_month.replace("-", "/")} ${n1(r.prev_high_lots)} 張`,
+    sm: () => "月均量倍數",
+    cols: [
+      { k: "code", t: "代號", cls: "code" }, { k: "name", t: "名稱" }, { k: "market", t: "市場" }, { k: "industry", t: "產業", f: (v) => v || "—" }, { k: "capital_e", t: "資本額(億)", num: true, f: cap },
+      { k: "close", t: "收盤", num: true, f: n2 },
+      { k: "month_chg_pct", t: "本月漲跌", num: true, f: (v) => v == null ? "—" : (v > 0 ? "+" : "") + n2(v) + "%" },
+      { k: "month_lots", t: "本月成交量(張)", num: true, f: n1 },
+      { k: "prev_high_lots", t: "前高月量(張)", num: true, f: n1 },
+      { k: "prev_high_month", t: "前高月份", f: (v) => v ? v.replace("-", "/") : "" },
+      { k: "ratio", t: "本月 ÷ 前高", num: true, f: (v) => v == null ? "—" : "×" + n2(v) },
+      { k: "avg_ratio", t: "本月 ÷ 三年月均量", num: true, f: (v) => v == null ? "—" : "×" + n2(v), hot: true } ] },
 ];
 const state = { tab: 0, data: [], sortKey: null, sortDir: -1, mkt: "" };
 const fmtCol = (c, r) => c.f ? c.f(r[c.k]) : r[c.k];

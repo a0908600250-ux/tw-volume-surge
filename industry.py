@@ -154,7 +154,7 @@ def main(argv=None):
     ap.add_argument("--max-age-days", type=float, default=7)
     a = ap.parse_args(argv)
     table = refresh(os.path.join(a.data, "industry.csv"), a.max_age_days)
-    for fn in ("data.json", "dimple.json"):
+    for fn in ("data.json", "dimple.json", "monthly.json"):
         path = os.path.join(a.site, fn)
         if not os.path.exists(path):
             continue

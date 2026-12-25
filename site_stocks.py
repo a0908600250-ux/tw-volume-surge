@@ -50,7 +50,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
 
     wanted = {}  # 代號 -> 市場
-    for fn in ("data.json", "dimple.json"):
+    for fn in ("data.json", "dimple.json", "monthly.json"):
         path = os.path.join(a.site, fn)
         if os.path.exists(path):
             with open(path, encoding="utf-8") as f:
