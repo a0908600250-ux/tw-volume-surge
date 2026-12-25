@@ -38,7 +38,7 @@ jobs:
           PYTHONUNBUFFERED: "1"
         run: |
           mkdir -p site
-          cp -r index.html manifest.webmanifest icons site/
+          cp -r index.html manifest.webmanifest icons ledger site/
           python update.py --no-update --site site
           python dimple_breakout.py --site site
           python monthly_high.py --site site
