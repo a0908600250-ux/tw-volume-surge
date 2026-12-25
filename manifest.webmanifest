@@ -2,7 +2,6 @@
   "name": "台股選股看板",
   "short_name": "台股選股",
   "lang": "zh-Hant",
-  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f5f6f8",

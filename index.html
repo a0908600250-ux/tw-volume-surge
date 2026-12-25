@@ -281,6 +281,8 @@ function fillSort() {
 
 function selectTab(i) {
   state.tab = i; state.sortKey = STRATS[i].sort; state.sortDir = -1;
+  try { const u = new URL(location.href); u.searchParams.set("s", STRATS[i].id); u.hash = "";
+        if (u.href !== location.href) history.replaceState(null, "", u.href); } catch (e) { /* 舊瀏覽器就不改網址 */ }
   $("ind").value = ""; $("ind").dataset.sig = "";
   const d = state.data[i], sel = $("date"); sel.replaceChildren();
   if (d) for (const day of Object.keys(d.runs).sort().reverse()) {
@@ -541,8 +543,15 @@ Promise.all(STRATS.map(s => fetch(s.file, { cache: "no-store" }).then(r => r.ok 
   $("updated").textContent = ok.length
     ? `資料日期 ${dates[dates.length - 1]}・更新於 ${times[times.length - 1].replace("T", " ").replace("+08:00", "")}`
     : "還沒有資料，等第一次自動執行完成後再來看。";
-  selectTab(list[0] || !list[1] ? 0 : 1);
+  selectTab(wantedTab() ?? (list[0] || !list[1] ? 0 : 1));
 });
+// 每個策略有自己的網址：?s=surge、?s=dimple、?s=monthly（#dimple 這種也可以）
+function wantedTab() {
+  const id = new URLSearchParams(location.search).get("s") || location.hash.slice(1);
+  const i = STRATS.findIndex(s => s.id === id);
+  return i >= 0 ? i : null;
+}
+window.addEventListener("hashchange", () => { const i = wantedTab(); if (i != null && state.data.length) selectTab(i); });
 }
 </script>
 </body>
