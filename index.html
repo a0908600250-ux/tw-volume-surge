@@ -43,6 +43,7 @@
   .card .count { font-size: 2rem; font-weight: 700; line-height: 1.1; margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
   .card .count small { font-size: .85rem; font-weight: 500; color: var(--muted); margin-left: 4px; }
   .card .rule { color: var(--muted); font-size: .8rem; display: none; }
+  @media (max-width: 719px) { .card .count small { display: block; margin: 2px 0 0; } }
   .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
   .tabs { display: flex; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); z-index: 2; }
   .tabs button { flex: 1; padding: 12px 8px; min-height: 48px; border: 0; background: transparent; color: var(--muted);
