@@ -228,7 +228,7 @@ def market_baseline(N, O, H, L, C, Cf, P, jump_cs, start_t):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="選股策略的歷史回測")
-    ap.add_argument("--hold", type=int, nargs="+", default=[5, 10, 20, 250])
+    ap.add_argument("--hold", type=int, nargs="+", default=[5, 10, 20, 60, 120, 250])
     ap.add_argument("--start", default="1900-01-01", help="只用這天以後的資料")
     ap.add_argument("--data", default="data")
     ap.add_argument("--out", default="backtest")
