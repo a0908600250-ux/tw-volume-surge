@@ -2,6 +2,8 @@ name: probe-cb
 on:
   push:
     branches: [probe-cb]
+permissions:
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -10,5 +12,8 @@ jobs:
       - uses: actions/checkout@v4
         with: {sparse-checkout: probe}
       - run: python3 -u probe/probe.py
-      - uses: actions/upload-artifact@v4
-        with: {name: probe, path: probe_out}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p probe/out && cp probe_out/* probe/out/
+          git add -f probe/out && git commit -qm "probe output [skip ci]" && git push
