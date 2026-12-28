@@ -4,6 +4,8 @@ on:
   schedule:
     # 週一到週五 UTC 09:00 = 台灣 17:00（收盤資料公布後）。GitHub 的排程可能晚幾分鐘到一小時。
     - cron: "0 9 * * 1-5"
+    # 20:00 再跑一次：櫃買的可轉債檔案有時比較晚公布
+    - cron: "0 12 * * 1-5"
   workflow_dispatch:   # 也可以在 Actions 頁面手動按 Run workflow
 
 permissions:
@@ -44,6 +46,14 @@ jobs:
           python monthly_high.py --site site
           python site_stocks.py --site site
           python industry.py --site site || echo "產業別沒加上，網頁照常更新"
+      - name: 可轉債資料與名單
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          mkdir -p site && cp -r cb site/
+          timeout 15m python cb.py --site site
       - name: 把新資料存回專案
         if: always()   # 就算中途失敗，已經抓到的日子也先存起來
         run: |

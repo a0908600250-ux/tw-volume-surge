@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c2410c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="可轉債">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" href="../icons/icon-192.png">
+<title>可轉債 CB</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f6f8; --card: #fff; --text: #1d2129; --muted: #6b7280; --line: #e5e7eb; --soft: #f1f3f5;
+    --accent: #c2410c; --up: #e03131; --down: #2f9e44; --warn: #b45309; --warnbg: #fff4e5;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.05);
+    --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1115; --card: #181b21; --text: #e7e9ee; --muted: #9aa1ad; --line: #2a2f38; --soft: #20242c;
+            --accent: #ff8a4c; --up: #ff6b6b; --down: #51cf66; --warn: #ffb35c; --warnbg: #2b2115; --shadow: none; }
+  }
+  * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.5 system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  button, select, input { font: inherit; color: inherit; }
+  .page { max-width: 760px; margin: 0 auto; padding: calc(12px + var(--sat)) 12px calc(40px + var(--sab)); }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  h1 { font-size: 1.35rem; margin: 0; }
+  .sub { color: var(--muted); font-size: .85rem; }
+  .back { color: var(--accent); text-decoration: none; font-size: .9rem; padding: 8px 0; white-space: nowrap; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .tab { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 8px;
+         text-align: left; cursor: pointer; box-shadow: var(--shadow); min-height: 72px; }
+  .tab.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .tab .l { font-size: .82rem; font-weight: 600; line-height: 1.25; }
+  .tab .n { font-size: 1.6rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .tab .n small { font-size: .8rem; color: var(--muted); font-weight: 500; margin-left: 2px; }
+  .rule { color: var(--muted); font-size: .82rem; margin: 0 2px 10px; }
+  .bar { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .bar input[type=search] { flex: 1 1 160px; height: 44px; border: 1px solid var(--line); border-radius: 12px;
+         background: var(--card); padding: 0 12px; }
+  .bar select { height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 0 10px; }
+  .chk { display: flex; align-items: center; gap: 6px; font-size: .88rem; color: var(--muted); height: 44px; }
+  .chk input { width: 20px; height: 20px; }
+  .list { display: grid; gap: 8px; }
+  .item { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; box-shadow: var(--shadow); cursor: pointer; }
+  .r1 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .nm { font-weight: 700; font-size: 1.05rem; }
+  .nm .cd { color: var(--muted); font-weight: 500; font-size: .85rem; margin-left: 4px; }
+  .rank { display: inline-block; min-width: 1.6em; color: var(--muted); font-weight: 600; font-size: .85rem; }
+  .px { font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .px small { font-size: .82rem; margin-left: 4px; font-weight: 600; }
+  .up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--muted); }
+  .stk { color: var(--muted); font-size: .82rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 6px; }
+  .chip { background: var(--soft); border-radius: 8px; padding: 2px 8px; font-size: .85rem; font-variant-numeric: tabular-nums; }
+  .chip b { font-weight: 700; }
+  .chip.hi { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 8px; font-size: .85rem; font-variant-numeric: tabular-nums; }
+  .grid div span { display: block; color: var(--muted); font-size: .75rem; }
+  .dates { margin-top: 8px; font-size: .85rem; display: grid; gap: 2px; }
+  .dates .k { color: var(--muted); display: inline-block; width: 2.6em; }
+  .left { font-weight: 600; }
+  .left.soon { color: var(--up); }
+  .badge { display: inline-block; font-size: .75rem; border-radius: 6px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px;
+           background: var(--warnbg); color: var(--warn); font-weight: 600; }
+  .more { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: .85rem; }
+  .item.open .more { display: grid; gap: 2px; }
+  .more .k { color: var(--muted); display: inline-block; min-width: 6em; }
+  .empty { text-align: center; color: var(--muted); padding: 32px 8px; }
+  .foot { color: var(--muted); font-size: .78rem; margin-top: 16px; line-height: 1.6; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; height: 44px; }
+  .seg button { border: 0; background: var(--card); padding: 0 12px; cursor: pointer; }
+  .seg button.on { background: var(--accent); color: #fff; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <h1>可轉債 CB</h1>
+      <div class="sub" id="asof">讀取中…</div>
+    </div>
+    <a class="back" href="../">← 股票選股</a>
+  </header>
+  <div class="tabs" id="tabs"></div>
+  <p class="rule" id="rule"></p>
+  <div class="bar">
+    <input type="search" id="q" placeholder="搜尋代號、名稱、股票" autocomplete="off">
+    <span class="seg" id="dirSeg"><button data-d="1" class="on">溢價低→高</button><button data-d="-1">高→低</button></span>
+    <select id="sort"></select>
+    <label class="chk" id="hideWrap"><input type="checkbox" id="hide" checked>不看即將下市</label>
+  </div>
+  <div class="list" id="list"></div>
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const TABS = [
+  { id: "high", label: "創 20 日新高\n量 ≥ 30 張" },
+  { id: "premium", label: "溢價排行\n10 日均量 > 30 張" },
+  { id: "all", label: "全部可轉債" },
+];
+const SORTS = [
+  ["premium", "溢價率"], ["lots", "今日成交量"], ["avg10", "10 日均量"], ["chg", "今日漲跌"],
+  ["maturity", "到期日（近到遠）"], ["list_date", "掛牌日（新到舊）"], ["price", "CB 價格"],
+];
+const state = { tab: "high", dir: 1, sort: "premium", q: "", hide: true, open: new Set() };
+let D = null, BY = {};
+
+const fmt = (x, d = 2) => x == null ? "—" : Number(x).toLocaleString("zh-TW", { minimumFractionDigits: d, maximumFractionDigits: d });
+const int = x => x == null ? "—" : Math.round(x).toLocaleString("zh-TW");
+const ds = s => s ? s.replaceAll("-", "/") : "—";
+function left(dateStr) {
+  if (!dateStr || !D) return null;
+  const a = new Date(D.date + "T00:00:00"), b = new Date(dateStr + "T00:00:00");
+  const days = Math.round((b - a) / 864e5);
+  if (days < 0) return { t: "已過", soon: false, days };
+  if (days <= 90) return { t: `剩 ${days} 天`, soon: days <= 60, days };
+  let m = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth());
+  if (b.getDate() < a.getDate()) m -= 1;
+  const y = Math.floor(m / 12), mm = m % 12;
+  return { t: "剩 " + (y ? `${y} 年` : "") + (mm ? `${mm} 個月` : (y ? "" : "不到 1 個月")), soon: false, days };
+}
+function leftHTML(d) {
+  const l = left(d);
+  return l ? ` <span class="left${l.soon ? " soon" : ""}">${l.t}</span>` : "";
+}
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+function rowsFor(tab) {
+  if (!D) return [];
+  if (tab === "high") return D.high.map(c => BY[c]);
+  if (tab === "premium") return D.premium.map(c => BY[c]);
+  return D.rows.slice();
+}
+function sorted(list) {
+  const t = state.tab;
+  if (t === "high") return list.slice().sort((a, b) => (b.lots - a.lots));
+  if (t === "premium") return state.dir === 1 ? list : list.slice().reverse();
+  const k = state.sort, val = r => k === "chg" ? (r.change == null ? null : r.change / (r.price - r.change)) : r[k];
+  const asc = k === "maturity" || k === "premium";
+  const desc = k === "list_date";
+  return list.slice().sort((a, b) => {
+    const x = val(a), y = val(b);
+    if (x == null || x === "") return 1; if (y == null || y === "") return -1;
+    if (asc) return x < y ? -1 : x > y ? 1 : 0;
+    return x < y ? 1 : x > y ? -1 : 0;
+  });
+}
+
+function card(r, rank) {
+  const chg = r.change, cls = chg == null ? "flat" : chg > 0 ? "up" : chg < 0 ? "down" : "flat";
+  const pct = chg != null && r.price - chg ? (chg / (r.price - chg) * 100) : null;
+  const chgTxt = !r.traded ? "未成交" : (chg > 0 ? "+" : "") + fmt(chg) + (pct != null ? ` (${pct > 0 ? "+" : ""}${fmt(pct, 1)}%)` : "");
+  const putFuture = r.put_date && r.put_date >= D.date;
+  const badges = (r.delist ? `<span class="badge">即將下市</span>` : "") + (r.halt ? `<span class="badge">停止交易</span>` : "");
+  return `<div class="item${state.open.has(r.code) ? " open" : ""}" data-c="${esc(r.code)}">
+    <div class="r1">
+      <div class="nm">${rank ? `<span class="rank">${rank}</span>` : ""}${esc(r.name)}<span class="cd">${esc(r.code)}</span>${badges}</div>
+      <div class="px ${cls}">${fmt(r.price)}<small>${chgTxt}</small></div>
+    </div>
+    <div class="stk">標的 ${esc(r.stock_name || "")} ${esc(r.stock)}・股價 ${fmt(r.stock_price)}</div>
+    <div class="chips">
+      <span class="chip${state.tab === "premium" ? " hi" : ""}">溢價 <b>${r.premium == null ? "—" : fmt(r.premium, 2) + "%"}</b></span>
+      <span class="chip${state.tab === "high" ? " hi" : ""}">今日 <b>${int(r.lots)}</b> 張</span>
+      <span class="chip">10 日均 <b>${r.avg10 == null ? "—" : fmt(r.avg10, 1)}</b> 張</span>
+    </div>
+    <div class="grid">
+      <div><span>轉換價格</span>${fmt(r.conv_price)}</div>
+      <div><span>轉換價值</span>${fmt(r.parity)}</div>
+      <div><span>餘額</span>${r.balance_e == null ? "—" : fmt(r.balance_e) + " 億"}</div>
+    </div>
+    <div class="dates">
+      <div><span class="k">掛牌</span>${ds(r.list_date)}${r.list_date ? ` <span class="stk">（已掛牌 ${since(r.list_date)}）</span>` : ""}</div>
+      <div><span class="k">到期</span>${ds(r.maturity)}${leftHTML(r.maturity)}</div>
+      ${putFuture ? `<div><span class="k">賣回</span>${ds(r.put_date)}${r.put_price ? ` @${fmt(r.put_price)}` : ""}${leftHTML(r.put_date)}</div>` : ""}
+      ${r.delist ? `<div class="left soon">${esc(r.delist)}</div>` : ""}
+    </div>
+    <div class="more">
+      <div><span class="k">發行日</span>${ds(r.issue_date)}</div>
+      <div><span class="k">可轉換起日</span>${ds(r.conv_start)}</div>
+      <div><span class="k">發行餘額比</span>${r.balance_pct == null ? "—" : fmt(r.balance_pct, 1) + "%"}（上月底）</div>
+      <div><span class="k">今日高 / 低</span>${fmt(r.high)} / ${fmt(r.low)}</div>
+      <div><span class="k">議價成交</span>${int(r.nego_lots)} 張</div>
+      ${r.call_start ? `<div><span class="k">強制贖回</span>${ds(r.call_start)}～${ds(r.call_end)}</div>` : ""}
+      ${r.end_date ? `<div><span class="k">終止櫃買日</span>${ds(r.end_date)}${leftHTML(r.end_date)}</div>` : ""}
+      ${r.halt ? `<div><span class="k">停止交易</span>${esc(r.halt)}</div>` : ""}
+    </div>
+  </div>`;
+}
+function since(d) {
+  const a = new Date(d + "T00:00:00"), b = new Date(D.date + "T00:00:00");
+  let m = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth());
+  if (b.getDate() < a.getDate()) m -= 1;
+  if (m < 1) return Math.max(0, Math.round((b - a) / 864e5)) + " 天";
+  return (m >= 12 ? Math.floor(m / 12) + " 年" : "") + (m % 12 ? (m % 12) + " 個月" : "");
+}
+
+function render() {
+  $("tabs").innerHTML = TABS.map(t => {
+    const n = D ? (t.id === "all" ? D.rows.length : D[t.id].length) : "—";
+    return `<button class="tab${state.tab === t.id ? " on" : ""}" data-t="${t.id}"><div class="l">${t.label.replace("\n", "<br>")}</div><div class="n">${n}<small>檔</small></div></button>`;
+  }).join("");
+  const R = D ? D.rules : { min_lots: 30, delist_days: 60 };
+  const ex = `排除即將下市（${R.delist_days} 天內到期或終止櫃買、已公告強制贖回）。`;
+  $("rule").textContent = state.tab === "high"
+    ? `今天收盤高於前 19 個交易日的每一個收盤，今天等價成交 ≥ ${R.min_lots} 張，掛牌滿 20 個交易日。${ex}`
+    : state.tab === "premium"
+    ? `近 10 個交易日等價成交日均量 > ${R.min_lots} 張，依溢價率排名。溢價率 = CB 價格 ÷ 轉換價值 − 1。${ex}`
+    : "櫃買中心所有轉換公司債。點一下卡片看更多。";
+  $("dirSeg").style.display = state.tab === "premium" ? "" : "none";
+  $("sort").style.display = state.tab === "all" ? "" : "none";
+  $("hideWrap").style.display = state.tab === "all" ? "" : "none";
+  let list = rowsFor(state.tab);
+  if (state.tab === "all" && state.hide) list = list.filter(r => !r.delist);
+  const q = state.q.trim().toLowerCase();
+  if (q) list = list.filter(r => [r.code, r.name, r.stock, r.stock_name].some(x => String(x || "").toLowerCase().includes(q)));
+  list = sorted(list);
+  const ranked = state.tab !== "all";
+  $("list").innerHTML = !D ? `<div class="empty">資料讀取中…</div>`
+    : list.length ? list.map((r, i) => card(r, ranked ? i + 1 : 0)).join("")
+    : `<div class="empty">${q ? "找不到符合的可轉債" : "今天沒有符合條件的可轉債"}</div>`;
+}
+
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest(".tab"); if (!b) return;
+  state.tab = b.dataset.t; state.open.clear();
+  try { const u = new URL(location.href); u.searchParams.set("t", state.tab); history.replaceState(null, "", u); } catch (_) {}
+  render(); window.scrollTo({ top: 0 });
+});
+$("list").addEventListener("click", e => {
+  const it = e.target.closest(".item"); if (!it) return;
+  const c = it.dataset.c; state.open.has(c) ? state.open.delete(c) : state.open.add(c);
+  it.classList.toggle("open");
+});
+$("q").addEventListener("input", e => { state.q = e.target.value; render(); });
+$("dirSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  state.dir = +b.dataset.d; [...$("dirSeg").children].forEach(x => x.classList.toggle("on", x === b)); render();
+});
+$("sort").innerHTML = SORTS.map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
+$("sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
+$("hide").addEventListener("change", e => { state.hide = e.target.checked; render(); });
+try { const t = new URL(location.href).searchParams.get("t"); if (TABS.some(x => x.id === t)) state.tab = t; } catch (_) {}
+render();
+
+fetch("cb.json", { cache: "no-store" }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => {
+  D = d; BY = Object.fromEntries(d.rows.map(r => [r.code, r]));
+  $("asof").textContent = `資料日期 ${ds(d.date)}・共 ${d.rows.length} 檔`;
+  $("foot").innerHTML = `資料來源：櫃買中心每日行情、轉換公司債資訊看板、發行資料。成交量只算等價交易（1 張 = 面額 10 萬）。` +
+    `沒成交的 CB 用參考價計算溢價。轉換價格是櫃買看板上的最新轉換價格。更新時間 ${esc(d.generated_at || "")}。`;
+  render();
+}).catch(() => { $("asof").textContent = "還沒有資料"; $("list").innerHTML = `<div class="empty">CB 資料還沒準備好，收盤後更新。</div>`; });
+</script>
+</body>
+</html>

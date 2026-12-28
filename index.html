@@ -33,6 +33,7 @@
   button:focus-visible, select:focus-visible, input:focus-visible, .item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .page { max-width: 1080px; margin: 0 auto; padding: calc(14px + var(--sat)) 12px calc(32px + var(--sab)); }
   header { margin-bottom: 14px; }
+  .cblink { display: inline-block; color: var(--accent); font-weight: 600; text-decoration: none; padding: 6px 0; }
   h1 { font-size: 1.35rem; margin: 0; letter-spacing: .02em; }
   .sub { color: var(--muted); font-size: .85rem; }
   .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
@@ -144,7 +145,7 @@
       <h1>台股選股看板</h1>
       <div class="sub" id="updated">載入中…</div>
     </div>
-    <div class="sub">上市、上櫃普通股・交易日 17:00 後更新</div>
+    <div class="sub">上市、上櫃普通股・交易日 17:00 後更新<br><a class="cblink" href="cb/">可轉債 CB →</a></div>
   </header>
 
   <div class="cards" id="cards"></div>
