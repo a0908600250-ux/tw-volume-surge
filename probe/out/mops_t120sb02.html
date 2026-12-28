@@ -1,0 +1,164 @@
+
+
+
+<html>
+<head>
+	<title>公開資訊觀測站</title>
+	
+	
+	<link href="css/css2.css" rel="stylesheet" type="text/css" Media="Screen"/> 
+	
+	<script type="text/javascript" src="js/mops2.js"></script>
+	
+	
+	
+</head>
+
+<body>
+
+
+<div id="div01" >
+<center>
+<b><font size='5'>債券發行資訊查詢</font></b>
+<br>
+<style>
+.set1{font-family:標楷體;font-size:x-large;}
+</style>
+<p>&nbsp;<p>
+<form action='/mops/web/ajax_t120sb02' name='fm_t120sb02' method='post' onsubmit='return false;'>
+<input type='hidden' name='step' value='11'>
+<input type='hidden' name='firstin' value='true' />
+<input type='hidden' name='TYPEK' value='all'>
+<input type='hidden' name='bond_kind' value='5'>
+<input type='hidden' name='nh' value='n'>
+<input type='hidden' name='monyr_reg' value='202611'>
+<input type='hidden' name='issuer_stock_code'>
+<input type='hidden' name='bond_yrn'>
+<input type='hidden' name='bond_subn'>
+<input type='hidden' name='bond_id'>
+<input type='hidden' name='func'>
+<input type='hidden' name='issue_date_1' value=''>
+<input type='hidden' name='issue_date_2' value=''>
+<input type='hidden' name='mature_date_1' value=''>
+<input type='hidden' name='mature_date_2' value=''>
+<input type='hidden' name='data_index' value=''>
+<input type='hidden' name='qbond_kind' value='5'>
+<input type='hidden' name='mtypek' value=''><input type='hidden' name='bond_id_1' value=''><input type='hidden' name='bond_id_2' value=''><input type='hidden' name='issuer_stock_code_1' value='1000'><input type='hidden' name='issuer_stock_code_2' value='9999'><input type='hidden' name='issuer' value=''><input type='hidden' name='issue_date_yy_1' value=''><input type='hidden' name='issue_date_mm_1' value=''><input type='hidden' name='issue_date_dd_1' value=''><input type='hidden' name='issue_date_yy_2' value=''><input type='hidden' name='issue_date_mm_2' value=''><input type='hidden' name='issue_date_dd_2' value=''><input type='hidden' name='mature_date_yy_1' value=''><input type='hidden' name='mature_date_mm_1' value=''><input type='hidden' name='mature_date_dd_1' value=''><input type='hidden' name='mature_date_yy_2' value=''><input type='hidden' name='mature_date_mm_2' value=''><input type='hidden' name='mature_date_dd_2' value=''><input type='hidden' name='underwriter' value=''><input type='hidden' name='coupon_kind' value=''><input type='hidden' name='coupon_rate_1' value=''><input type='hidden' name='coupon_rate_2' value=''><input type='hidden' name='spec_issue' value=''><input type='hidden' name='guaranteed_0' value=''><input type='hidden' name='eva_kind' value=''><input type='hidden' name='eva_unit' value=''><input type='hidden' name='evarank' value=''><input type='hidden' name='guaranteed_1' value=''><input type='hidden' name='ontime' value=''><input type='hidden' name='listornot' value=''><input type='hidden' name='maturity_hmyear_1' value=''><input type='hidden' name='maturity_hmyear_2' value=''><input type='hidden' name='raiseway' value=''><input type='hidden' name='overtime' value=''><input type='hidden' name='green_bond' value=''><input type='hidden' name='bd_currency' value=''><input type='hidden' name='issueFlag' value=''><table class='noBorder' width='100%'><tr><td >
+<div width='100%' align='right'>
+<table class='noBorder' align='right'>
+<tr align='left'><td><b>查詢日期：</b> 115 年 12 月 28 日</td></tr>
+<tr align='left'><td><b>查詢月份：</b> 115 年 11 月份</td></tr>
+</table>
+</div>
+</td></tr>
+<tr><td>
+<div width='100%' align='center'>
+<input type='button' value='上個月' onclick="step.value='11';func.value='pm';bond_kind.value='5';ajax1(this.form,'table01');">
+&nbsp;&nbsp;&nbsp;
+<input type='button' value='下個月' onclick="step.value='11';func.value='nm';bond_kind.value='5';ajax1(this.form,'table01');">
+</div>
+</td></tr></table>
+<script>
+function query(issuer_stock_code,bond_kind,bond_yrn,bond_subn,bond_id)
+{
+	var f = document.forms[0];
+	f.step.value = '2';
+	f.issuer_stock_code.value = issuer_stock_code;
+	f.bond_kind.value = bond_kind;
+	f.bond_yrn.value = bond_yrn;
+	f.bond_subn.value = bond_subn;
+	f.bond_id.value = bond_id;
+	f.submit();
+}
+</script>
+<table class='hasBorder' id='table_0'>
+<tr class='tblHead'><th>公司代號</th><th>債券種類</th><th>公司名稱</th><th>債券代碼</th><th>債券簡稱</th><th>發行日期</th><th>票面利率</th><th>到期日期</th><th>債券期別</th><th>券別</th><th>幣別</th><th>發行總額</th><th>月底餘額</th></tr>
+<tr class='even' align='center'><td><button style='background-color:transparent;border:0;cursor:pointer;' onclick='step.value="21";issuer_stock_code.value="1909";bond_kind.value="5";bond_yrn.value="4";bond_subn.value="$M00000001";bond_id.value="19094";data_index.value="0";cleartable01();ajax1(this.form,"table02");'><font color='blue'><u>1909</u></font></button></td><td>轉(交)換公司債</td><td>榮成</td><td>19094</td><td>榮成四</td><td>110/12/20</td><td align='right'>      0.000000</td><td>115/12/20</td><td>4</td><td>&nbsp;</td><td>新台幣</td><td align='right'>        700,000,000</td><td align='right'>         16,000,000</td></tr>
+<tr class='odd' align='center'><td><button style='background-color:transparent;border:0;cursor:pointer;' onclick='step.value="21";issuer_stock_code.value="3522";bond_kind.value="5";bond_yrn.value="1";bond_subn.value="$M00000001";bond_id.value="35221";data_index.value="1";cleartable01();ajax1(this.form,"table02");'><font color='blue'><u>3522</u></font></button></td><td>轉(交)換公司債</td><td>御頂</td><td>35221</td><td>御嵿一</td><td>112/12/18</td><td align='right'>      0.000000</td><td>115/12/18</td><td>1</td><td>&nbsp;</td><td>新台幣</td><td align='right'>        150,000,000</td><td align='right'>        123,100,000</td></tr>
+<tr class='even' align='center'><td><button style='background-color:transparent;border:0;cursor:pointer;' onclick='step.value="21";issuer_stock_code.value="6288";bond_kind.value="5";bond_yrn.value="4";bond_subn.value="$M00000001";bond_id.value="62884";data_index.value="2";cleartable01();ajax1(this.form,"table02");'><font color='blue'><u>6288</u></font></button></td><td>轉(交)換公司債</td><td>聯嘉</td><td>62884</td><td>聯嘉四</td><td>112/12/21</td><td align='right'>      0.000000</td><td>115/12/21</td><td>4</td><td>&nbsp;</td><td>新台幣</td><td align='right'>        500,000,000</td><td align='right'>        500,000,000</td></tr>
+<tr class='tblHead' align='center'><th >合計</th><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>共3券</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+</table>
+<input type='hidden' name='now_page' value='0'>
+<input type='hidden' name='max_page' value='0'>
+<hr width='100%'>
+<div width='100%' align='left'>
+<table class='noBorder'>
+<tr align='left' valign='top'><td nowrap><b>說明:</b></td><td><ol>
+<li>查詢資料庫之最新資料，查出後之顯示欄位，按「公司代號」、「債券種類」……等之順序由上至下顯示，查詢後將先顯示首100筆之資料，若無法以一頁顯示時，則類別列凍結，而資料部分可以下拉方式查詢，當查詢資料大於100筆時，可按<button>下一頁</button>或<button>上一頁</button>顯示。</li>
+<li>可按公司代號進入該證券之詳細查詢頁面。</li>
+<li>可按<button>上個月</button>或<button>下個月</button>查詢不同到期月份之資料。</li>
+</ol></td></tr></table>
+</div>
+</form>
+</center>
+
+</div>
+
+
+</body>
+
+
+
+<script>
+	try {
+		if(!document.querySelector('#table01')){
+			var table01 = document.createElement("div");
+			table01.id = "table01"; 
+			document.body.appendChild(table01);
+			if(document.querySelector("#div01")){
+				table01.appendChild(div01);
+			};
+		};
+
+		if (document.autoForm!=null && document.autoForm!=undefined && document.autoForm.run.value==''){
+			ajax1(document.autoForm,'div01');
+			document.querySelector('form[name=autoForm]').remove();
+		};
+
+		if (document.autoForm1!=null && document.autoForm1!=undefined && document.autoForm1.run.value==''){
+			ajax1(document.autoForm1,'div01');
+			document.querySelector('form[name=autoForm1]').remove();
+		};
+
+		if (document.autoRunScript!=null && document.autoRunScript!=undefined && document.autoRunScript.run!=null && document.autoRunScript.run.value!=''){
+			let s = document.autoRunScript.run.value;
+			let script = document.createElement("script");
+
+			script.innerText = s;
+			document.body.appendChild(script);
+			document.querySelector('form[name=autoRunScript] > input[name=run]').remove();
+		};
+
+		if (document.autoRunScript1!=null && document.autoRunScript1!=undefined){
+			if (document.autoRunScript1.count!=null && document.autoRunScript1.count!=undefined && document.autoRunScript1.count.value!=''){
+				var count = parseInt(document.autoRunScript1.count.value);
+				for (var i=0;i<count;i++){
+					var run = eval("document.autoRunScript1.run"+i);
+					if (run!=null && run!=undefined && run.value!=''){
+						var s = run.value;
+
+						var script = document.createElement("script");
+						script.textContent = s;
+						document.querySelector("body").appendChild(script);
+
+						run.remove();
+					};
+				};
+			}else if (document.autoRunScript1.run!=null && document.autoRunScript1.run!=undefined && document.autoRunScript1.run.value!=''){
+				var s = document.autoRunScript1.run.value;
+				s = htmlEncode(s);
+				var script = document.createElement("script");
+				script.textContent = s;
+				document.querySelector("body").appendChild(script);
+
+				document.querySelector('form[name=autoRunScript1] > input[name=run]').remove();
+			};
+		};
+	} catch (error) {
+		console.error("Script Error:", error);
+	};
+</script>
+
+
+
+</html>
