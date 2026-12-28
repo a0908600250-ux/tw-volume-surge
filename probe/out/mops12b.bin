@@ -1,0 +1,114 @@
+
+
+
+<html>
+<head>
+	<title>公開資訊觀測站</title>
+	
+	
+	<link href="css/css2.css" rel="stylesheet" type="text/css" Media="Screen"/> 
+	
+	<script type="text/javascript" src="js/mops2.js"></script>
+	
+	
+	
+</head>
+
+<body>
+
+
+<div id="div01" >
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html;charset=big5">
+<style>
+.text   {mso-number-format:'@';}
+.textC  {mso-number-format:'@';text-align:center;}
+.num    {mso-number-format:'#,##0_ ';}
+.numD2  {mso-number-format:'#,##0.00_ ';}
+.numD4  {mso-number-format:'#,##0.0000_ ';}
+.date   {mso-number-format:'[TWN]y/m/d';}
+.igcol  {mso-ignore:colspan;}
+.nl_td  {white-space:normal;}
+.nl_br  {mso-data-placement:same-cell;}
+</style>
+</head>
+<body>
+<table border='1'>
+<tr><td>申報年月</td><td>機構代碼</td><td>機構名稱</td><td>債券代碼</td><td>債券簡稱</td><td>債券種類</td><td>債券期</td><td>債券別</td><td>發行日期</td><td>到期日期</td><td>掛牌日期</td><td>掛牌地點</td><td>發行總額</td><td>發行幣別</td><td>本月底發行餘額</td><td>本月償還本金金額</td><td>發行面額</td><td>發行張數</td><td>發行價格</td><td>票面利率</td><td>發行期限年</td><td>發行期限月</td><td>上市櫃否</td><td>計付息方式</td><td>計息次數</td><td>付息次數</td><td>有無債券擔保</td><td>債券擔保情形</td><td>還本敘述</td><td>還本敘述</td><td>賣回權條款</td><td>(下一次賣回權日期)最近一次還本日期</td><td>(下一次賣回權價格)最近一次還本價格</td><td>信用評等級</td><td>承銷機構</td><td>最近發行餘額變動日期</td><td>最近發行餘額變動原因</td><td>募集方式</td><td>受託機構或特殊目的公司</td><td>簽證機構</td><td>過戶機構</td><td>限制條款之內容</td><td>發行時認股價格</td><td>最新認股價格</td><td>最新認股價格生效日期</td><td>行使比率</td><td>已認購股份金額</td><td>認股開始日</td><td>認股截止日</td><td>認購股份種類</td><td>股款繳納方式</td><td>付息日期-年</td><td>付息日期-月</td><td>付息日期-日</td><td>轉換匯率/認股匯率</td><td>信託人</td><td>備註</td><td>發行辦法內容</td><td>發行日匯率</td><td>認購對象</td><td>申請公開日期</td><td>證期會核准日期</td><td>申請發行總額</td><td>轉換溢價率</td><td>轉換期間起</td><td>轉換期間迄</td><td>賣回權收益率</td><td>債券買回權條件</td><td>買回權收益率</td><td>發行地點</td><td>形式</td><td>每單位可認購股數</td><td>認股標的</td><td>公司決議私募有價證券股東會或董事會日期</td><td>申請發行日期</td><td>金融局核准日期</td><td>證券種類</td><td>資產池內容</td><td>本月公司買回張數(金額)</td><td>本月行使賣回權張數(金額)</td><td>本月所認(轉換為)普通股股數(未變更登記)</td><td>本月受理認股(轉換)之公司債張數</td><td>本月轉換為債券換股權利證書股數</td><td>是否依約定按時還本</td><td>處理情形</td><td>下櫃日期</td><td>CFI代碼</td><td>累計已發行金額</td><td>票面利率種類</td><td>本次重設日期</td><td>下次重設日期</td><td>特別發行條件</td><td>評等種類</td><td>評等機構</td><td>評等日期</td><td>擔保機構</td><td>核准文號</td><td>核准額度(A)</td><td>本次核准額度到期日期</td><td>本次發行前已使用額度元(B)</td><td>本次發行債券使用額度元(C)</td><td>本次發行債券後尚有額度元(D)</td><td>發行面額2</td><td>發行面額3</td><td>發行面額4</td><td>中文名稱</td><td>英文名稱</td><td>發行人</td><td>浮動利率連結標的</td><td>浮動利率信用加碼(%)</td><td>是否為綠色債券</td><td>綠色投資計畫類別</td><td>其他說明</td></tr>
+<tr><td class='text'>202611</td><td class='text'>1909</td><td class='text'>榮成</td><td class='text'>19094</td><td class='text'>榮成四</td><td class='text'>轉(交)換公司債</td><td class='text'>4</td><td class='text'>$M00000001</td><td class='date'>2021/12/20</td><td class='date'>2026/12/20</td><td class='date'>2021/12/20</td><td class='text'>中華民國</td><td class='num'>700000000</td><td class='text'>新台幣</td><td class='num'>16000000</td><td class='num'>0</td><td class='num'>100000</td><td class='num'>7000</td><td class='numD4'>108.5800</td><td class='numD4'>0.000000</td><td class='text'>5</td><td class='text'>0</td><td class='text'>上櫃</td><td class='text'></td><td class='text'>0</td><td class='text'>0</td><td class='text'>無，第一順位</td><td class='text'></td><td class='text'>到期一次還本</td><td class='text'></td><td class='text'>詳發行轉換辦法第十九條</td><td class='date'>2024/12/20</td><td class='numD4'>100.7519</td><td class='text'></td><td class='text'>815T台新綜合證券</td><td class='date'>0</td><td class='text'></td><td class='text'>7</td><td class='text'>台新國際商業銀行</td><td class='text'>NA</td><td class='text'>元大證券股份有限公司</td><td class='text'></td><td class='numD4'>26.2000</td><td class='numD4'>23.9000</td><td class='date'>2023/07/10</td><td class='numD4'>0.0000</td><td class='numD4'>0.0000</td><td>0</td><td>0</td><td class='text'></td><td class='text'>0</td><td class='text'></td><td class='text'></td><td class='text'></td><td class='numD4'>1.0000</td><td class='text'></td><td class='text'></td><td class='text'>1909_1140102_135709.pdf</td><td class='numD4'>1.0000</td><td class='text'></td><td class='date'>2021/09/06</td><td class='date'>2021/09/27</td><td class='num'>700000000</td><td class='numD4'>107.0000</td><td class='date'>2022/03/21</td><td class='date'>2026/12/20</td><td class='numD4'>0.2500</td><td class='text'>詳發行轉換辦法第十八條</td><td class='numD4'>0.0000</td><td class='text'></td><td class='text'></td><td class='num'>0</td><td class='text'></td><td class='date'>0</td><td>0</td><td>0</td><td class='text'></td><td class='text'></td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='text'></td><td class='text'></td><td class='date'>2026/12/21</td><td class='text'>DCZUDR</td><td class='num'>0</td><td class='text'></td><td>0</td><td>0</td><td class='text'></td><td class='text'></td><td class='text'>全部機構</td><td>0</td><td class='text'></td><td class='text'></td><td class='num'>0</td><td>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='text'>榮成紙業股份有限公司國內第二次無擔保轉換公司債</td><td class='text'>Longchen Paper &amp; Packaging Co., Ltd. 2nd Domestic Unsecured Convertible Bond</td><td class='text'>本國人</td><td class='text'></td><td class='text'></td><td class='text'>N</td><td class='text'>0</td><td class='text'></td></tr>
+<tr><td class='text'>202611</td><td class='text'>3522</td><td class='text'>御頂</td><td class='text'>35221</td><td class='text'>御嵿一</td><td class='text'>轉(交)換公司債</td><td class='text'>1</td><td class='text'>$M00000001</td><td class='date'>2023/12/18</td><td class='date'>2026/12/18</td><td class='date'>2023/12/18</td><td class='text'>中華民國</td><td class='num'>150000000</td><td class='text'>新台幣</td><td class='num'>123100000</td><td class='num'>0</td><td class='num'>100000</td><td class='num'>1500</td><td class='numD4'>113.6200</td><td class='numD4'>0.000000</td><td class='text'>3</td><td class='text'>0</td><td class='text'>上櫃</td><td class='text'></td><td class='text'>0</td><td class='text'>0</td><td class='text'>有，單一銀行擔保</td><td class='text'>兆豐國際商業銀行股份有限公司</td><td class='text'>滿x年開始每x 年還本</td><td class='text'>到期加計利息一次還本</td><td class='text'>按本公司發行轉換辦法第19條</td><td class='date'>2025/12/18</td><td class='numD4'>101.0025</td><td class='text'></td><td class='text'>700T兆豐證券</td><td class='date'>2025/02/28</td><td class='text'>公司債轉換普通股</td><td class='text'>7</td><td class='text'>彰化商業銀行股份有限公司信託部</td><td class='text'>無實體發行</td><td class='text'>兆豐證券股份有限公司股務代理本部</td><td class='text'></td><td class='numD4'>19.5000</td><td class='numD4'>18.2000</td><td class='date'>2026/01/30</td><td class='numD4'>0.0000</td><td class='numD4'>0.0000</td><td>0</td><td>0</td><td class='text'></td><td class='text'>0</td><td class='text'></td><td class='text'></td><td class='text'></td><td class='numD4'>1.0000</td><td class='text'></td><td class='text'></td><td class='text'>3522_1150204_140444.pdf</td><td class='numD4'>1.0000</td><td class='text'></td><td class='date'>2023/10/27</td><td class='date'>2023/11/24</td><td class='num'>150000000</td><td class='numD4'>102.9000</td><td class='date'>2024/03/19</td><td class='date'>2026/12/18</td><td class='numD4'>0.5000</td><td class='text'>按本公司發行轉換辦法第18條</td><td class='numD4'>0.0000</td><td class='text'></td><td class='text'></td><td class='num'>0</td><td class='text'></td><td class='date'>0</td><td>0</td><td>0</td><td class='text'></td><td class='text'></td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='text'></td><td class='text'></td><td class='date'>2026/12/21</td><td class='text'>DCZSDR</td><td class='num'>0</td><td class='text'></td><td class='date'>2023/12/18</td><td>0</td><td class='text'></td><td class='text'></td><td class='text'>全部機構</td><td>0</td><td class='text'></td><td class='text'></td><td class='num'>0</td><td>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='text'>御嵿國際股份有限公司國內第一次有擔保轉換公司債</td><td class='text'>TOPLUS GLOBAL CO., LTD. 1st DOMESTIC SECURED CONVERTIBLE BOND</td><td class='text'>本國人</td><td class='text'></td><td class='text'></td><td class='text'>N</td><td class='text'>0</td><td class='text'></td></tr>
+<tr><td class='text'>202611</td><td class='text'>6288</td><td class='text'>聯嘉</td><td class='text'>62884</td><td class='text'>聯嘉四</td><td class='text'>轉(交)換公司債</td><td class='text'>4</td><td class='text'>$M00000001</td><td class='date'>2023/12/21</td><td class='date'>2026/12/21</td><td class='date'>2023/12/21</td><td class='text'>中華民國</td><td class='num'>500000000</td><td class='text'>新台幣</td><td class='num'>500000000</td><td class='num'>0</td><td class='num'>100000</td><td class='num'>5000</td><td class='numD4'>100.0000</td><td class='numD4'>0.000000</td><td class='text'>3</td><td class='text'>0</td><td class='text'>上櫃</td><td class='text'></td><td class='text'>0</td><td class='text'>0</td><td class='text'>無，第一順位</td><td class='text'></td><td class='text'>到期一次還本</td><td class='text'></td><td class='text'>詳發行轉換辦法第18條</td><td class='date'>2025/12/21</td><td class='numD4'>104.0400</td><td class='text'></td><td class='text'>585T統一綜合證券</td><td class='date'>2023/12/21</td><td class='text'>新發行</td><td class='text'>7</td><td class='text'>永豐商業銀行股份有限公司信託部</td><td class='text'>無實體發行</td><td class='text'>國票綜合證券股份有限公司股務代理部</td><td class='text'></td><td class='numD4'>33.3500</td><td class='numD4'>33.1000</td><td class='date'>2024/08/05</td><td class='numD4'>0.0000</td><td class='numD4'>0.0000</td><td>0</td><td>0</td><td class='text'></td><td class='text'>0</td><td class='text'></td><td class='text'></td><td class='text'></td><td class='numD4'>1.0000</td><td class='text'></td><td class='text'></td><td class='text'>6288_1121220_155857.pdf</td><td class='numD4'>1.0000</td><td class='text'></td><td class='date'>2023/11/16</td><td class='date'>2023/12/05</td><td class='num'>500000000</td><td class='numD4'>105.0100</td><td class='date'>2024/03/22</td><td class='date'>2026/12/21</td><td class='numD4'>2.0000</td><td class='text'></td><td class='numD4'>0.0000</td><td class='text'></td><td class='text'></td><td class='num'>0</td><td class='text'></td><td class='date'>0</td><td>0</td><td>0</td><td class='text'></td><td class='text'></td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='text'></td><td class='text'></td><td class='date'>2025/08/15</td><td class='text'>DCZUDR</td><td class='num'>0</td><td class='text'></td><td>0</td><td>0</td><td class='text'></td><td class='text'></td><td class='text'>全部機構</td><td>0</td><td class='text'></td><td class='text'></td><td class='num'>0</td><td>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='num'>0</td><td class='text'>聯嘉光電股份有限公司國內第四次無擔保轉換公司債</td><td class='text'>Excellence Optoelectronics Inc. 4th unsecured Convertible Bond</td><td class='text'>本國人</td><td class='text'></td><td class='text'></td><td class='text'>N</td><td class='text'>0</td><td class='text'></td></tr>
+</table>
+</body></html>
+
+</div>
+
+
+</body>
+
+
+
+<script>
+	try {
+		if(!document.querySelector('#table01')){
+			var table01 = document.createElement("div");
+			table01.id = "table01"; 
+			document.body.appendChild(table01);
+			if(document.querySelector("#div01")){
+				table01.appendChild(div01);
+			};
+		};
+
+		if (document.autoForm!=null && document.autoForm!=undefined && document.autoForm.run.value==''){
+			ajax1(document.autoForm,'div01');
+			document.querySelector('form[name=autoForm]').remove();
+		};
+
+		if (document.autoForm1!=null && document.autoForm1!=undefined && document.autoForm1.run.value==''){
+			ajax1(document.autoForm1,'div01');
+			document.querySelector('form[name=autoForm1]').remove();
+		};
+
+		if (document.autoRunScript!=null && document.autoRunScript!=undefined && document.autoRunScript.run!=null && document.autoRunScript.run.value!=''){
+			let s = document.autoRunScript.run.value;
+			let script = document.createElement("script");
+
+			script.innerText = s;
+			document.body.appendChild(script);
+			document.querySelector('form[name=autoRunScript] > input[name=run]').remove();
+		};
+
+		if (document.autoRunScript1!=null && document.autoRunScript1!=undefined){
+			if (document.autoRunScript1.count!=null && document.autoRunScript1.count!=undefined && document.autoRunScript1.count.value!=''){
+				var count = parseInt(document.autoRunScript1.count.value);
+				for (var i=0;i<count;i++){
+					var run = eval("document.autoRunScript1.run"+i);
+					if (run!=null && run!=undefined && run.value!=''){
+						var s = run.value;
+
+						var script = document.createElement("script");
+						script.textContent = s;
+						document.querySelector("body").appendChild(script);
+
+						run.remove();
+					};
+				};
+			}else if (document.autoRunScript1.run!=null && document.autoRunScript1.run!=undefined && document.autoRunScript1.run.value!=''){
+				var s = document.autoRunScript1.run.value;
+				s = htmlEncode(s);
+				var script = document.createElement("script");
+				script.textContent = s;
+				document.querySelector("body").appendChild(script);
+
+				document.querySelector('form[name=autoRunScript1] > input[name=run]').remove();
+			};
+		};
+	} catch (error) {
+		console.error("Script Error:", error);
+	};
+</script>
+
+
+
+</html>
