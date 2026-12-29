@@ -196,6 +196,10 @@ def run(a):
     t0 = time.monotonic()
     st, ist = Store(a.data), InstiStore(a.data)
     items = todo(st, ist)
+    if a.since:
+        items = [x for x in items if x[0] >= a.since]
+    if a.until:
+        items = [x for x in items if x[0] <= a.until]
     if not a.backfill:
         recent = set(st.trading_days(dt.date(2100, 1, 1), 15))
         items = [x for x in items if x[0] in recent]
@@ -277,6 +281,8 @@ def main(argv=None):
     ap.add_argument("--data", default="data")
     ap.add_argument("--backfill", action="store_true")
     ap.add_argument("--minutes", type=float, default=10)
+    ap.add_argument("--since", help="只補這天以後（含）YYYY-MM-DD")
+    ap.add_argument("--until", help="只補這天以前（含）YYYY-MM-DD")
     ap.add_argument("--probe", nargs="*")
     a = ap.parse_args(argv)
     if a.probe is not None:

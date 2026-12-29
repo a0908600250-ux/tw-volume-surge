@@ -1,0 +1,47 @@
+name: 補三大法人歷史資料（分段同時跑）
+
+# 一次性的加速：把十年分成幾段，各用一台 GitHub 主機同時往回抓。抓過的日子會跳過，
+# 重跑也沒關係；沒補完的部分，「補歷史資料」排程也會接著補。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 175
+    strategy:
+      fail-fast: false
+      matrix:
+        range:
+          - ["2016-12-01", "2018-06-30"]
+          - ["2018-07-01", "2019-12-31"]
+          - ["2020-01-01", "2021-06-30"]
+          - ["2021-07-01", "2022-12-31"]
+          - ["2023-01-01", "2024-06-30"]
+          - ["2024-07-01", "2025-12-31"]
+          - ["2026-01-01", "2026-12-31"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 抓 ${{ matrix.range[0] }}～${{ matrix.range[1] }}
+        continue-on-error: true
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python insti.py --backfill --minutes 160 --since ${{ matrix.range[0] }} --until ${{ matrix.range[1] }}
+      - name: 存回專案
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/insti
+          if git diff --cached --quiet; then
+            echo "沒有新資料"
+          else
+            git commit -q -m "補三大法人 ${{ matrix.range[0] }}～${{ matrix.range[1] }}"
+            for i in 1 2 3 4 5 6 7 8; do git pull --rebase -q && git push && break; sleep $((10 + RANDOM % 30)); done
+          fi
