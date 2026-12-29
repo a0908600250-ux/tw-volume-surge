@@ -8,7 +8,7 @@
   外資連買5天                     外資（不含外資自營商）連續 5 個交易日買超
   外資投信同步連買3天             外資和投信連續 3 個交易日都買超
   三大法人同步買超                外資、投信、自營商同一天都買超
-  法人買超≥成交量20%              三大法人合計買超股數 ÷ 當天成交股數 ≥ 20%
+  法人買超≥成交量30%              三大法人合計買超股數 ÷ 當天成交股數 ≥ 30%
 進出場和成本跟 backtest.py 一樣：訊號隔天開盤買，持有 N 個交易日收盤賣；手續費各 0.1425%、
 證交稅 0.3%；排除一字漲停買不到、持有期間跳動超過 ±10.5%（沒還原的減資、分割）。
 「停利+20%」跟 exit_rules.py 一樣：收盤 ≥ 買進價 ×1.2 就賣，最多抱 250 天。
@@ -37,7 +37,7 @@ from update import MARKETS, TW_TZ, Store
 HOLDS = [5, 10, 20, 60, 120, 250]
 TP_RULE = {"cap": 250, "tp": 0.20}
 MIN_LOTS = 100          # 訊號日成交量下限（張）
-RATIO = 0.20            # 法人買超 ÷ 成交量
+RATIO = 0.30            # 法人買超 ÷ 成交量
 SIGNALS = [
     ("trust3", "投信連買3天", "投信連續 3 個交易日買超，第 3 天收盤後選出"),
     ("trust5", "投信連買5天", "投信連續 5 個交易日買超，第 5 天收盤後選出"),
@@ -45,7 +45,7 @@ SIGNALS = [
     ("foreign5", "外資連買5天", "外資（不含外資自營商）連續 5 個交易日買超"),
     ("ft3", "外資投信同步連買3天", "外資和投信連續 3 個交易日都買超"),
     ("all3", "三大法人同步買超", "外資、投信、自營商同一天都買超"),
-    ("ratio", "法人買超≥成交量20%", "三大法人合計買超股數 ÷ 當天成交股數 ≥ 20%"),
+    ("ratio", "法人買超≥成交量30%", "三大法人合計買超股數 ÷ 當天成交股數 ≥ 30%"),
 ]
 
 
@@ -177,7 +177,7 @@ def main(argv=None):
             res[sid] = summarize(r, yrs)
         b = market_baseline(N, O, H, L, C, Cf, P, jump_cs, start_t)
         res["market"] = {"n": b["signals"], "win": round(b["win_rate"], 4), "avg": round(b["avg"], 4),
-                         "med": round(b["median"], 4)} if b else None
+                         "med": round(b["median"], 4)} if b and b["signals"] else None
         stats[str(N)] = res
         print(f"持有 {N} 天完成", flush=True)
 
@@ -238,7 +238,7 @@ def main(argv=None):
            "stats": stats, "runs": runs}
     os.makedirs(os.path.join(a.site, "insti"), exist_ok=True)
     with open(os.path.join(a.site, "insti", "data.json"), "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
     pct = lambda x: "—" if x is None else f"{x * 100:.1f}%"  # noqa: E731
     lines = [f"# 三大法人買超訊號回測（法人資料 {start}～{insti_days[-1]}，{len(insti_days)} 個交易日）", "",
