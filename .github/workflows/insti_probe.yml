@@ -1,0 +1,22 @@
+name: 三大法人格式測試（暫時）
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            insti.py
+            update.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python insti.py --probe 2026-12-29 2024-06-03 2019-06-03 2018-01-12 2017-12-15 2017-01-03
+        env:
+          PYTHONUNBUFFERED: "1"
