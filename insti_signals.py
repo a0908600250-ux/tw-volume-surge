@@ -12,7 +12,7 @@
 進出場和成本跟 backtest.py 一樣：訊號隔天開盤買，持有 N 個交易日收盤賣；手續費各 0.1425%、
 證交稅 0.3%；排除一字漲停買不到、持有期間跳動超過 ±10.5%（沒還原的減資、分割）。
 「停利+20%」跟 exit_rules.py 一樣：收盤 ≥ 買進價 ×1.2 就賣，最多抱 250 天。
-對照組「全市場」：法人資料同一段期間，每檔每天都照同樣規則買。價格沒有還原除權息。
+對照組「全市場」：法人資料同一段期間，當天成交量 ≥ 100 張的每檔每天都照同樣規則買。價格沒有還原除權息。
 
     python insti_signals.py --site site          # 回測＋今天名單（約 1～2 分鐘）
     python insti_signals.py --site site --md backtest/insti.md
@@ -166,6 +166,7 @@ def main(argv=None):
 
     print("算訊號…", flush=True)
     sig, extra = signals(F, TR, DE, TOT, V, P)
+    liquid = P & (V >= MIN_LOTS * 1000)   # 對照組也只算當天成交量 ≥ 100 張的，和訊號條件一樣
 
     stats = {}
     for N in HOLDS:
@@ -175,7 +176,7 @@ def main(argv=None):
             r = np.array([x[2] for x in tr])
             yrs = np.array([year_of[x[0]] for x in tr]) if tr else None
             res[sid] = summarize(r, yrs)
-        b = market_baseline(N, O, H, L, C, Cf, P, jump_cs, start_t)
+        b = market_baseline(N, O, H, L, C, Cf, liquid, jump_cs, start_t)
         res["market"] = {"n": b["signals"], "win": round(b["win_rate"], 4), "avg": round(b["avg"], 4),
                          "med": round(b["median"], 4)} if b and b["signals"] else None
         stats[str(N)] = res
@@ -192,7 +193,7 @@ def main(argv=None):
             yrs = np.repeat(year_of[:n, None], m.shape[1], axis=1)[m]
             res[sid] = summarize(r, yrs)
             res[sid]["days"] = round(float(eh[m].mean()), 1) if r.size else None
-        base = ok.copy()
+        base = ok & liquid[:n]
         base[:start_t] = False
         rb = ret[base].astype(np.float64)
         res["market"] = summarize(rb, None)
