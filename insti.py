@@ -39,12 +39,13 @@ TAG = {"上市": "twse", "上櫃": "tpex"}
 # 櫃買舊網址的 aaData 沒有欄位名稱，照欄數對應位置（代號、名稱之後的欄位）
 TPEX_POS = {
     24: {"foreign": 4, "trust": 13, "dealer": 22, "total": 23},   # 2018 起：外資分不含/含外資自營商
-    16: {"foreign": 4, "trust": 7, "dealer": 14, "total": 15},    # 舊格式：外資、投信、自營(自行/避險/合計)
+    16: {"foreign": 4, "trust": 7, "dealer": 8, "total": 15},     # 2018 前：外資、投信、自營合計、自行、避險
 }
 
 
 def _clean(s):
-    return str(s).replace(" ", "").replace("\u3000", "").replace("<br>", "")
+    return (str(s).replace(" ", "").replace("\u3000", "").replace("<br>", "")
+            .replace("淨買", "買賣超"))  # 櫃買舊格式叫「淨買股數」
 
 
 def _pick(fields):
@@ -110,9 +111,7 @@ def parse(data, code_keys=("證券代號", "代號")):
                 rows = t["data"]
                 break
     if rows:
-        pos = TPEX_POS.get(len(rows[0]) - 0)
-        if pos is None and len(rows[0]) - 1 in TPEX_POS:   # 有些版本多一欄
-            pos = TPEX_POS[len(rows[0]) - 1]
+        pos = TPEX_POS.get(len(rows[0]))
         if pos:
             for r in rows:
                 code = str(r[0]).strip()
@@ -127,14 +126,12 @@ def fetch(market, day: dt.date):
         data = _get_json(T86_URL.format(ymd=day.strftime("%Y%m%d")))
         time.sleep(update.REQUEST_GAP_SEC)
         return parse(data)
-    last = {}
     for u in TPEX_URLS:
         data = _get_json(u.format(y=day.year, m=day.month, d=day.day, roc=day.year - 1911))
         time.sleep(update.REQUEST_GAP_SEC)
         rows = parse(data)
         if rows:
             return rows
-        last = data
     return {}
 
 

@@ -34,6 +34,11 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
         run: timeout 25m python update.py --site site
+      - name: 抓三大法人買賣超（最多 10 分鐘）
+        continue-on-error: true
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: timeout 10m python insti.py --minutes 9
       - name: 選股並準備網頁
         if: ${{ !cancelled() }}
         env:

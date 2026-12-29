@@ -1,1 +1,2 @@
 data/calendar.csv merge=union
+data/insti/calendar.csv merge=union

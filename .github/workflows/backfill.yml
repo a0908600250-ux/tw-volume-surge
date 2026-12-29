@@ -32,6 +32,12 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
         run: python backfill.py --years 10 --minutes 150
+      - name: 往回補三大法人買賣超（最多 140 分鐘）
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python insti.py --backfill --minutes 140
       - name: 把補到的資料存回專案
         if: always()
         run: |
