@@ -51,6 +51,15 @@ jobs:
           python monthly_high.py --site site
           python site_stocks.py --site site
           python industry.py --site site || echo "產業別沒加上，網頁照常更新"
+      - name: 三大法人勝率與名單
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          pip install -q numpy
+          mkdir -p site/insti && cp insti/index.html site/insti/
+          timeout 10m python insti_signals.py --site site
       - name: 可轉債資料與名單
         if: ${{ !cancelled() }}
         continue-on-error: true
