@@ -28,6 +28,15 @@ for u in sys.argv[1:]:
                         print(" ", p, o.get("summary") or o.get("description", "")[:80])
             except Exception as e:
                 print("swagger parse fail", e)
+    elif u.startswith("GREP:"):
+        url, rx = u[5:].split("|", 1)
+        t = get(url, n=0) or ""
+        for m in re.finditer(rx, t):
+            a = max(0, m.start() - 200)
+            print("  ..", t[a:m.end() + 400].replace("\n", " "))
+    elif u.startswith("FORM:"):
+        url, body = u[5:].split("|", 1)
+        get(url, data=body.encode(), hdr={"Content-Type": "application/x-www-form-urlencoded"}, n=4000)
     elif u.startswith("POST:"):
         url, body = u[5:].split("|", 1)
         get(url, data=body.encode(), hdr={"Content-Type": "application/json"}, n=3000)
