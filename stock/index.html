@@ -23,6 +23,7 @@
             --accent: #ff8a4c; --up: #ff6b6b; --down: #51cf66; --ma20: #cc8cf0; --ma60: #4dabf7; --hl: rgba(255,255,255,.05);
             --gold: #f6c453; --band: rgba(204,140,240,.10); --shadow: none; }
   }
+  [hidden] { display: none !important; }
   * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; background: var(--bg); color: var(--text); overflow-x: clip;
          font: 16px/1.5 system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
@@ -441,7 +442,7 @@ function draw() {
   if (!V || !V.bars.length) return;
   const svg = $("chart"), NS = "http://www.w3.org/2000/svg", wrap = svg.parentElement;
   const W = wrap.clientWidth || 360, sm = W < 560, H = sm ? 470 : 540;
-  const padL = 4, padR = sm ? 46 : 58, top = 16, kH = Math.round(H * .5), g = 16;
+  const padL = 4, padR = sm ? 46 : 58, top = 16, kH = Math.round(H * .5), g = 20;
   const vTop = top + kH + g, vH = Math.round(H * .12), sTop = vTop + vH + g + 4, sH = H - sTop - 20;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H); svg.replaceChildren();
   const el = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
@@ -460,8 +461,8 @@ function draw() {
     if (!a) continue;
     let i0 = vis.findIndex(v => v.t >= a), i1 = -1; vis.forEach((v, j) => { if (v.t <= b) i1 = j; });
     if (i0 < 0 || i1 < i0) continue;
-    el("rect", { x: x(i0) - cw / 2, y: top + kH - 14, width: (i1 - i0 + 1) * cw, height: 14, fill: col("--band") });
-    el("text", { x: x(i0) + 2, y: top + kH - 3, style: `fill:${col("--ma20")};font-size:10px` }, "庫藏股");
+    el("rect", { x: x(i0) - cw / 2, y: top + kH + 2, width: (i1 - i0 + 1) * cw, height: 12, fill: col("--band") });
+    el("text", { x: x(i0) + 2, y: top + kH + 12, style: `fill:${col("--ma20")};font-size:10px` }, "庫藏股");
   }
   // K 線
   const ml = vis.flatMap(b => [b.m20, b.m60]).filter(v => v != null);
@@ -540,10 +541,11 @@ function sub(el, vis, x, bw, top, h, W, padL, padR, C) {
     const rv = vis.map(b => b.rv); const vv = rv.filter(Boolean);
     if (!vv.length) msg("這段期間沒有營收資料"); else {
       const m = Math.max(...vv.map(r => r[1])) || 1;
-      let prev = null;
-      rv.forEach((r, i) => { if (!r) return; const x0 = prev == null ? Math.max(padL, x(i) - bw * 10) : x(prev) + bw;
-        const hh = r[1] / m * (h - 12); el("rect", { x: x0, y: top + h - hh, width: Math.max(2, x(i) + bw / 2 - x0 - 1), height: hh,
-          fill: r[3] > 0 ? C.UP : C.DN, opacity: .35 }); prev = i; });
+      const cw = n > 1 ? x(1) - x(0) : bw;
+      rv.forEach((r, i) => { if (!r) return; let i0 = i; while (i0 > 0 && Math.floor(vis[i0 - 1].t / 100) === r[0]) i0--;
+        const x0 = x(i0) - cw / 2, hh = Math.max(1, r[1] / m * (h - 12));
+        el("rect", { x: x0 + .5, y: top + h - hh, width: Math.max(2, (i - i0 + 1) * cw - 1), height: hh,
+          fill: r[3] > 0 ? C.UP : C.DN, opacity: .35 }); });
       el("text", { x: W - padR + 4, y: top + 9 }, `${fmt(m / 1e5, 1)}億`);
       line(rv.map(r => r ? r[3] : null), C.TX, false);
       V.leg = [[C.UP, "月營收（年增）"], [C.DN, "月營收（年減）"], [C.TX, "年增率"]];
