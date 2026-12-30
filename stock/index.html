@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="個股籌碼">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" href="../icons/icon-192.png">
+<title>個股籌碼</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f6f8; --card: #fff; --text: #1d2129; --muted: #6b7280; --line: #e5e7eb; --soft: #f1f3f5;
+    --accent: #c2410c; --up: #e03131; --down: #2f9e44; --ma20: #9c36b5; --ma60: #1c7ed6; --hl: rgba(194,65,12,.08);
+    --gold: #b7791f; --band: rgba(156,54,181,.10);
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.05);
+    --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1115; --card: #181b21; --text: #e7e9ee; --muted: #9aa1ad; --line: #2a2f38; --soft: #20242c;
+            --accent: #ff8a4c; --up: #ff6b6b; --down: #51cf66; --ma20: #cc8cf0; --ma60: #4dabf7; --hl: rgba(255,255,255,.05);
+            --gold: #f6c453; --band: rgba(204,140,240,.10); --shadow: none; }
+  }
+  * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--text); overflow-x: clip;
+         font: 16px/1.5 system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  .num, .q, td, .v { font-variant-numeric: tabular-nums; }
+  .page { max-width: 1180px; margin: 0 auto; padding: calc(10px + var(--sat)) 10px calc(40px + var(--sab)); }
+  .top { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .back { color: var(--accent); text-decoration: none; font-size: .9rem; white-space: nowrap; padding: 10px 2px; }
+  .search { position: relative; flex: 1; }
+  .search input { width: 100%; height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+                  padding: 0 12px; font-size: 16px; }
+  .sug { position: absolute; left: 0; right: 0; top: 48px; background: var(--card); border: 1px solid var(--line);
+         border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); z-index: 20; overflow: hidden; }
+  .sug button { display: flex; width: 100%; gap: 8px; align-items: baseline; padding: 0 12px; min-height: 46px;
+                border: 0; background: transparent; text-align: left; cursor: pointer; }
+  .sug button + button { border-top: 1px solid var(--line); }
+  .sug button:hover, .sug button.on { background: var(--soft); }
+  .sug .c { font-weight: 700; } .sug .m { color: var(--muted); font-size: .8rem; margin-left: auto; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px; box-shadow: var(--shadow); }
+  .layout { display: grid; gap: 10px; }
+  @media (min-width: 1000px) { .layout { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; } .side { position: sticky; top: 10px; } }
+  .main, .side { display: grid; gap: 10px; }
+  .h1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; }
+  .h1 .code { font-size: 1.5rem; font-weight: 800; }
+  .h1 .nm { font-size: 1.5rem; font-weight: 800; }
+  .tag { font-size: .78rem; border-radius: 8px; padding: 2px 8px; background: var(--soft); color: var(--muted); text-decoration: none; white-space: nowrap; }
+  .tag.cb { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 600; }
+  .quote { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; flex-wrap: wrap; }
+  .px { font-size: 2.1rem; font-weight: 800; line-height: 1.1; }
+  .chg { font-size: 1.05rem; font-weight: 700; }
+  .when { color: var(--muted); font-size: .8rem; margin-left: auto; }
+  .kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 10px; margin-top: 8px; font-size: .9rem; }
+  .kv span { color: var(--muted); font-size: .8rem; margin-right: 4px; }
+  .up { color: var(--up); } .down { color: var(--down); } .flat { color: var(--muted); }
+  .ctrl { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); }
+  .seg button { border: 0; background: transparent; min-width: 52px; height: 40px; padding: 0 10px; cursor: pointer; font-size: .9rem; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--accent); color: #fff; font-weight: 700; }
+  .boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (min-width: 700px) { .boxes { grid-template-columns: repeat(3, 1fr); } }
+  .box h3 { margin: 0 0 6px; font-size: .85rem; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; gap: 6px; }
+  .box h3 small { font-weight: 400; }
+  .rows { display: grid; gap: 2px; font-size: .92rem; }
+  .row { display: flex; justify-content: space-between; gap: 6px; }
+  .row .k { color: var(--muted); }
+  .row .v { font-weight: 700; white-space: nowrap; }
+  .row .v small { font-weight: 500; font-size: .78rem; margin-left: 4px; }
+  .box.wide { grid-column: 1 / -1; }
+  .ph { color: var(--muted); font-size: .85rem; }
+  .ph b { color: var(--text); font-weight: 600; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; margin: 0 -2px; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: none; border: 1px solid var(--line); background: var(--card); border-radius: 999px; height: 38px;
+                 padding: 0 14px; cursor: pointer; font-size: .9rem; color: var(--muted); }
+  .tabs button.on { border-color: var(--accent); color: var(--accent); font-weight: 700; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .tabs button.lock::after { content: " ·付費"; font-size: .72rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .78rem; color: var(--muted); margin: 6px 2px 2px; }
+  .legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+  .chartwrap { position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  svg#chart { display: block; width: 100%; }
+  svg#chart text { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .info { font-size: .82rem; min-height: 2.6em; color: var(--muted); margin: 2px 2px 0; }
+  .info b { color: var(--text); font-weight: 600; margin-right: 2px; }
+  .zoom { display: flex; gap: 6px; justify-content: flex-end; margin-top: 4px; }
+  .zoom button { width: 40px; height: 36px; border: 1px solid var(--line); background: var(--card); border-radius: 10px; cursor: pointer; }
+  .cmp { display: flex; gap: 6px; margin: 6px 0 0; }
+  .cmp input { flex: 1; height: 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 0 10px; font-size: 16px; }
+  .cmp button { height: 40px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; padding: 0 14px; font-weight: 600; cursor: pointer; }
+  .lockcard h3 { margin: 0 0 8px; font-size: 1rem; }
+  .lockgrid { display: grid; gap: 8px; margin-top: 10px; }
+  .lockitem { border: 1px dashed var(--line); border-radius: 12px; padding: 10px; }
+  .lockitem .t { font-weight: 600; font-size: .92rem; }
+  .lockitem .d { color: var(--muted); font-size: .8rem; }
+  .meter { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--down), var(--soft) 50%, var(--up)); opacity: .35; margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  th, td { padding: 5px 4px; border-bottom: 1px solid var(--line); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 500; font-size: .78rem; }
+  .msg { padding: 30px 10px; text-align: center; color: var(--muted); }
+  .foot { color: var(--muted); font-size: .75rem; margin: 6px 2px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <a class="back" href="../">‹ 選股</a>
+    <div class="search">
+      <input id="q" type="search" placeholder="輸入代號或名稱，例如 2330" autocomplete="off" enterkeyhint="search" aria-label="搜尋股票">
+      <div id="sug" class="sug" hidden></div>
+    </div>
+  </div>
+  <div id="msg" class="msg">載入中…</div>
+  <div id="app" hidden>
+    <div class="layout">
+      <div class="main">
+        <div class="card">
+          <div class="h1"><span class="code" id="hCode"></span><span class="nm" id="hName"></span>
+            <span class="tag" id="hInd"></span><span id="hCb"></span></div>
+          <div class="quote"><span class="px q" id="qPx"></span><span class="chg q" id="qChg"></span><span class="when" id="qWhen"></span></div>
+          <div class="kv q" id="qKv"></div>
+        </div>
+        <div class="ctrl">
+          <div class="seg" id="segN"><button data-v="20" class="on">20日</button><button data-v="60">60日</button></div>
+          <div class="seg" id="segP"><button data-v="d" class="on">日</button><button data-v="w">週</button><button data-v="m">月</button></div>
+          <div class="seg" id="segR"><button data-v="250" class="on">1年</button><button data-v="750">3年</button></div>
+        </div>
+        <div class="boxes">
+          <div class="card box"><h3>法人 <small id="bInstN"></small></h3><div class="rows" id="bInst"></div></div>
+          <div class="card box"><h3>集保大戶 <small id="bTdccD"></small></h3><div class="rows" id="bTdcc"></div></div>
+          <div class="card box"><h3>融資融券 <small id="bMarN"></small></h3><div class="rows" id="bMar"></div></div>
+          <div class="card box"><h3>區間 <small id="bRngN"></small></h3><div class="rows" id="bRng"></div></div>
+          <div class="card box"><h3>營收 <small id="bRevD"></small></h3><div class="rows" id="bRev"></div></div>
+          <div class="card box"><h3>主力</h3><div class="ph">要用券商分點資料才能算，目前沒有（見下方說明）。</div></div>
+          <div class="card box wide"><h3>庫藏股 <small id="bTsN"></small></h3><div class="rows" id="bTs"></div></div>
+        </div>
+        <div class="card">
+          <div class="tabs" id="tabs"></div>
+          <div class="cmp" id="cmpBar" hidden><input id="cmpQ" placeholder="比對的股票代號，例如 0050 以外的個股" inputmode="numeric"><button id="cmpGo">比對</button></div>
+          <div class="legend" id="legend"></div>
+          <div class="chartwrap"><svg id="chart" role="img" aria-label="K 線、成交量與籌碼圖"></svg></div>
+          <div class="info" id="info">點一下圖看當天數字，左右拖曳移動，兩指開合縮放。</div>
+          <div class="zoom"><button id="zOut" aria-label="縮小">－</button><button id="zIn" aria-label="放大">＋</button><button id="zRe" aria-label="回到最新">⟲</button></div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="card lockcard">
+          <h3>分點籌碼</h3>
+          <div class="ph">籌碼集中度、買賣超前 15 名分點、地緣分點、勝率最高的分點，都要用<b>每天各券商分點的買賣明細</b>。
+            證交所和櫃買的分點查詢要輸入驗證碼，沒有免費的整批資料；FinMind 付費方案有（2021/6 起）。
+            你說先不做，所以這裡先空著，接上資料後會直接顯示在這裡。</div>
+          <div class="lockgrid">
+            <div class="lockitem"><div class="t">籌碼集中</div><div class="d">買超前 15 名 − 賣超前 15 名，除以區間成交量</div><div class="meter"></div></div>
+            <div class="lockitem"><div class="t">買超前 15／賣超前 15</div><div class="d">分點、買進、賣出、買超、估量比</div></div>
+            <div class="lockitem"><div class="t">地緣分點</div><div class="d">公司附近的券商分點進出</div></div>
+            <div class="lockitem"><div class="t">百戰之師</div><div class="d">過去買進這檔後勝率最高的分點</div></div>
+          </div>
+        </div>
+        <div class="card" id="cbCard" hidden><h3 style="margin:0 0 6px;font-size:1rem">可轉債</h3><div id="cbList"></div></div>
+        <div class="foot" id="foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+{
+const $ = (id) => document.getElementById(id);
+const fmt = (v, d = 0) => v == null || isNaN(v) ? "—" : Number(v).toLocaleString("zh-TW", { minimumFractionDigits: d, maximumFractionDigits: d });
+const sg = (v, d = 0) => v == null || isNaN(v) ? "—" : (v > 0 ? "+" : "") + fmt(v, d);
+const cls = (v) => v > 0 ? "up" : v < 0 ? "down" : "flat";
+const n2 = (v) => v == null ? "—" : v >= 1000 ? fmt(v, 0) : v >= 100 ? fmt(v, 1) : fmt(v, 2);
+const ds = (t) => { const s = String(t); return `${s.slice(0, 4)}/${s.slice(4, 6)}/${s.slice(6, 8)}`; };
+const md = (t) => { const s = String(t); return `${s.slice(4, 6)}/${s.slice(6, 8)}`; };
+const yd = (s) => s ? s.slice(2).replace(/-/g, "/") : "";
+const PURPOSE = { "1": "轉讓給員工", "2": "股權轉換", "3": "維護公司信用及股東權益" };
+const TABS = [
+  ["f", "外資"], ["i", "投信"], ["d", "自營商"], ["all", "法人合計"], ["mb", "融資"], ["sb", "融券"],
+  ["tdcc", "集保"], ["rev", "營收"], ["main", "主力", 1], ["br", "分點進出", 1], ["cmp", "比對K線"],
+];
+const S = { list: [], doc: null, N: 20, per: "d", range: 250, tab: "f", cmp: null };
+let V = null;   // 目前畫的序列 {bars, ...}
+
+// ---------------------------------------------------------------- 搜尋
+fetch("list.json", { cache: "no-store" }).then(r => r.json()).then(j => { S.list = j.stocks; }).catch(() => {});
+const q = $("q"), sug = $("sug");
+let sugSel = 0;
+function matches(s) {
+  s = s.trim().toUpperCase(); if (!s) return [];
+  const a = S.list.filter(r => r[0].startsWith(s)), b = S.list.filter(r => !r[0].startsWith(s) && r[1].toUpperCase().includes(s));
+  return [...a, ...b].slice(0, 8);
+}
+function showSug() {
+  const m = matches(q.value); sug.replaceChildren(); sugSel = 0;
+  m.forEach((r, i) => {
+    const b = document.createElement("button"); b.type = "button"; if (i === 0) b.className = "on";
+    b.innerHTML = `<span class="c"></span><span></span><span class="m"></span>`;
+    b.children[0].textContent = r[0]; b.children[1].textContent = r[1]; b.children[2].textContent = `${r[2]}・${r[3] || ""}`;
+    b.onmousedown = (e) => e.preventDefault();
+    b.onclick = () => go(r[0]);
+    sug.append(b);
+  });
+  sug.hidden = !m.length;
+}
+q.addEventListener("input", showSug);
+q.addEventListener("focus", () => { q.select(); showSug(); });
+q.addEventListener("blur", () => setTimeout(() => sug.hidden = true, 150));
+q.addEventListener("keydown", (e) => {
+  const bs = [...sug.children];
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault(); if (!bs.length) return;
+    sugSel = (sugSel + (e.key === "ArrowDown" ? 1 : bs.length - 1)) % bs.length;
+    bs.forEach((b, i) => b.classList.toggle("on", i === sugSel));
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    const m = matches(q.value); const code = m[sugSel] ? m[sugSel][0] : q.value.trim();
+    if (code) go(code);
+  }
+});
+function go(code) {
+  sug.hidden = true; q.blur(); q.value = "";
+  history.pushState(null, "", `?code=${encodeURIComponent(code)}`); load(code);
+}
+window.addEventListener("popstate", () => load(wanted()));
+function wanted() {
+  return new URLSearchParams(location.search).get("code") || location.hash.slice(1) || localStorage.getItem("stock.last") || "2330";
+}
+
+// ---------------------------------------------------------------- 載入一檔
+async function load(code) {
+  code = String(code).trim();
+  $("msg").hidden = false; $("msg").textContent = "載入中…";
+  try {
+    const r = await fetch(`data/${encodeURIComponent(code)}.json`, { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status === 404 ? `找不到 ${code}。這裡只有上市、上櫃的普通股（四位數代號）。` : `載入失敗（${r.status}）`);
+    S.doc = await r.json(); S.cmp = null; $("cmpQ").value = "";
+  } catch (e) {
+    $("msg").textContent = e.message || "載入失敗"; $("app").hidden = true; return;
+  }
+  localStorage.setItem("stock.last", code);
+  document.title = `${S.doc.code} ${S.doc.name}・個股籌碼`;
+  $("msg").hidden = true; $("app").hidden = false;
+  renderHead(); renderBoxes(); renderTabs(); build(); resetView(); draw();
+}
+
+// ---------------------------------------------------------------- 上方資訊
+function ma(arr, n, i) { if (i + 1 < n) return null; let s = 0; for (let k = i + 1 - n; k <= i; k++) s += arr[k]; return s / n; }
+function renderHead() {
+  const d = S.doc, k = d.k, L = k.t.length - 1, c = k.c[L], p = L > 0 ? k.c[L - 1] : null, ch = p ? c - p : null;
+  $("hCode").textContent = d.code; $("hName").textContent = d.name;
+  $("hInd").textContent = [d.market, d.industry].filter(Boolean).join("・");
+  const cb = $("hCb"); cb.replaceChildren();
+  (d.cb || []).forEach(b => {
+    const a = document.createElement("a"); a.className = "tag cb"; a.href = `../cb/`;
+    const prem = b[2] ? (c / b[2] - 1) * 100 : null;
+    a.textContent = `CB ${b[1]}` + (prem == null ? "" : `・${prem >= 0 ? "價內" : "價外"} ${fmt(Math.abs(prem), 1)}%`);
+    a.title = `轉換價 ${b[2]}`; cb.append(a, " ");
+  });
+  $("qPx").textContent = n2(c); $("qPx").className = "px q " + cls(ch);
+  $("qChg").textContent = ch == null ? "" : `${sg(ch, 2)}（${sg(ch / p * 100, 2)}%）`; $("qChg").className = "chg q " + cls(ch);
+  $("qWhen").textContent = `${ds(k.t[L])} 收盤`;
+  const m20 = ma(k.c, 20, L), m60 = ma(k.c, 60, L);
+  $("qKv").innerHTML = "";
+  const kv = [["開", n2(k.o[L])], ["高", n2(k.h[L])], ["低", n2(k.l[L])], ["量", `${fmt(k.v[L])} 張`],
+    ["MA20", n2(m20), "ma20"], ["MA60", n2(m60), "ma60"]];
+  for (const [a, b, col] of kv) {
+    const e = document.createElement("div"); e.innerHTML = `<span></span><b></b>`;
+    e.children[0].textContent = a; e.children[1].textContent = b; if (col) e.children[1].style.color = `var(--${col})`;
+    $("qKv").append(e);
+  }
+  $("foot").textContent = `資料到 ${d.updated}・每個交易日 17:00 後更新・價格沒有除權息還原`;
+}
+function rows(el, list) {
+  el.replaceChildren();
+  for (const [k, v, c, small] of list) {
+    const r = document.createElement("div"); r.className = "row";
+    r.innerHTML = `<span class="k"></span><span class="v"></span>`;
+    r.children[0].textContent = k; r.children[1].textContent = v; if (c) r.children[1].classList.add(c);
+    if (small) { const s = document.createElement("small"); s.textContent = small.t; s.className = small.c || ""; r.children[1].append(s); }
+    el.append(r);
+  }
+}
+function sumLast(arr, n) { if (!arr || !arr.length) return null; let s = 0, any = false; for (let i = Math.max(0, arr.length - n); i < arr.length; i++) if (arr[i] != null) { s += arr[i]; any = true; } return any ? s : null; }
+function renderBoxes() {
+  const d = S.doc, k = d.k, L = k.t.length - 1, N = Math.min(S.N, k.t.length);
+  const lbl = `近 ${N} 日・張`;
+  $("bInstN").textContent = lbl; $("bMarN").textContent = `近 ${N} 日增減`; $("bRngN").textContent = `近 ${N} 日`;
+  const f = sumLast(d.f, N), i = sumLast(d.i, N), dd = sumLast(d.d, N);
+  rows($("bInst"), [["外資", sg(f), cls(f)], ["投信", sg(i), cls(i)], ["自營商", sg(dd), cls(dd)],
+    ["合計", f == null ? "—" : sg((f || 0) + (i || 0) + (dd || 0)), cls((f || 0) + (i || 0) + (dd || 0))]]);
+  // 集保
+  const T = d.tdcc || [];
+  if (T.length) {
+    const a = T[T.length - 1], b = T.length > 1 ? T[T.length - 2] : null;
+    $("bTdccD").textContent = `${md(a[0])} 週`;
+    const df = (x, y, dg) => b ? { t: sg(x - y, dg), c: cls(x - y) } : null;
+    rows($("bTdcc"), [["股東人數", fmt(a[1]), "", b && df(a[1], b[1], 0)],
+      ["400 張以上", `${fmt(a[2], 2)}%`, "", b && df(a[2], b[2], 2)],
+      ["1000 張以上", `${fmt(a[3], 2)}%`, "", b && df(a[3], b[3], 2)]]);
+    if (!b) $("bTdcc").insertAdjacentHTML("beforeend", `<div class="ph">下週起顯示每週增減</div>`);
+  } else { $("bTdccD").textContent = ""; $("bTdcc").innerHTML = `<div class="ph">集保還沒有這檔的資料</div>`; }
+  // 融資融券
+  const last = (arr) => { for (let x = arr.length - 1; x >= 0; x--) if (arr[x] != null) return [arr[x], x]; return [null, -1]; };
+  if (d.mb && d.mb.length) {
+    const [mb, mi] = last(d.mb), [sb] = last(d.sb), mb0 = d.mb[Math.max(0, mi - N)], sb0 = d.sb[Math.max(0, mi - N)];
+    rows($("bMar"), [["融資餘額", fmt(mb), "", mb0 != null ? { t: sg(mb - mb0), c: cls(mb - mb0) } : null],
+      ["融券餘額", fmt(sb), "", sb0 != null ? { t: sg(sb - sb0), c: cls(sb - sb0) } : null],
+      ["券資比", mb ? `${fmt(sb / mb * 100, 1)}%` : "—"]]);
+  } else $("bMar").innerHTML = `<div class="ph">融資融券資料補抓中</div>`;
+  // 區間
+  const c0 = k.c[Math.max(0, L - N)], ret = (k.c[L] / c0 - 1) * 100, vol = sumLast(k.v, N);
+  const shares = (T.length && T[T.length - 1][4]) || d.shares;
+  rows($("bRng"), [["漲跌", `${sg(ret, 1)}%`, cls(ret)], ["成交量", `${fmt(vol)} 張`],
+    ["周轉率", shares ? `${fmt(vol * 1000 / shares * 100, 1)}%` : "—"]]);
+  // 營收
+  const R = d.rev || [];
+  if (R.length) {
+    const a = R[R.length - 1], ym = String(a[0]);
+    $("bRevD").textContent = `${ym.slice(0, 4)}/${ym.slice(4)}`;
+    rows($("bRev"), [["當月營收", `${fmt(a[1] / 1e5, 2)} 億`], ["月增", `${sg(a[2], 1)}%`, cls(a[2])], ["年增", `${sg(a[3], 1)}%`, cls(a[3])]]);
+    const now = new Date(), exp = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const want = exp.getFullYear() * 100 + exp.getMonth() + 1;
+    if (a[0] < want) $("bRev").insertAdjacentHTML("beforeend", `<div class="ph">${exp.getMonth() + 1} 月營收還沒公布，先看 ${+ym.slice(4)} 月</div>`);
+  } else { $("bRevD").textContent = ""; $("bRev").innerHTML = `<div class="ph">沒有營收資料</div>`; }
+  // 庫藏股
+  const TS = d.ts || [];
+  $("bTsN").textContent = TS.length ? `近 3 年 ${TS.length} 次` : "";
+  if (TS.length) {
+    const t = TS[TS.length - 1], today = new Date().toISOString().slice(0, 10);
+    const [bd, pur, plan, lo, hi, st, en, fin, bought, pct, avg] = t;
+    const status = fin === "Y" ? `已完成，買回 ${fmt((bought || 0) / 1000)} 張（${fmt(pct, 1)}%）${avg ? `，均價 ${avg}` : ""}`
+      : en && en < today ? "期間已結束，公司還沒申報買回張數" : "執行中，公司還沒申報買回張數";
+    rows($("bTs"), [["期間", `${yd(st)}～${yd(en)}`], ["預定", `${fmt(plan / 1000)} 張`], ["價格", `${lo}～${hi}`],
+      ["目的", PURPOSE[pur] || pur], ["狀態", status]]);
+  } else $("bTs").innerHTML = `<div class="ph">近 3 年董事會沒有決議買回庫藏股</div>`;
+  // 可轉債
+  const CB = d.cb || [];
+  $("cbCard").hidden = !CB.length;
+  if (CB.length) {
+    const c = k.c[L];
+    $("cbList").innerHTML = `<table><thead><tr><th>債券</th><th>轉換價</th><th>價內外</th><th>到期</th></tr></thead><tbody></tbody></table>`;
+    const tb = $("cbList").querySelector("tbody");
+    CB.forEach(b => {
+      const tr = document.createElement("tr"), prem = b[2] ? (c / b[2] - 1) * 100 : null;
+      [`${b[0]} ${b[1]}`, b[2] ?? "—", prem == null ? "—" : `${sg(prem, 1)}%`, yd(b[5])].forEach((v, j) => {
+        const td = document.createElement("td"); td.textContent = v; if (j === 2) td.className = cls(prem); tr.append(td); });
+      tb.append(tr);
+    });
+    $("cbList").insertAdjacentHTML("beforeend", `<div class="foot">價內外＝股價 ÷ 轉換價 − 1。<a href="../cb/">看可轉債頁 →</a></div>`);
+  }
+}
+
+// ---------------------------------------------------------------- 分頁
+function renderTabs() {
+  const el = $("tabs"); el.replaceChildren();
+  for (const [id, name, lock] of TABS) {
+    const b = document.createElement("button"); b.textContent = name; b.dataset.id = id;
+    if (lock) b.classList.add("lock"); if (id === S.tab) b.classList.add("on");
+    b.onclick = () => { S.tab = id; renderTabs(); $("cmpBar").hidden = id !== "cmp"; draw(); };
+    el.append(b);
+  }
+  $("cmpBar").hidden = S.tab !== "cmp";
+}
+$("cmpGo").onclick = async () => {
+  const c = $("cmpQ").value.trim(); if (!c) return;
+  try { const r = await fetch(`data/${encodeURIComponent(c)}.json`); if (!r.ok) throw 0; S.cmp = await r.json(); build(); draw(); }
+  catch { $("info").textContent = `找不到 ${c}`; }
+};
+$("cmpQ").addEventListener("keydown", e => { if (e.key === "Enter") $("cmpGo").click(); });
+
+// ---------------------------------------------------------------- 組成日／週／月序列
+function weekKey(t) { const s = String(t), d = new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)));
+  const day = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - day); return d.toISOString().slice(0, 10); }
+function build() {
+  const d = S.doc, k = d.k, n = k.t.length, per = S.per;
+  const from = per === "d" ? Math.max(0, n - S.range) : 0;
+  const key = per === "w" ? weekKey : per === "m" ? (t) => String(t).slice(0, 6) : (t) => t;
+  const cmpMap = S.cmp ? new Map(S.cmp.k.t.map((t, i) => [t, S.cmp.k.c[i]])) : null;
+  const bars = []; let cur = null;
+  for (let i = from; i < n; i++) {
+    const kk = key(k.t[i]);
+    const val = (a) => a && a.length ? a[i] : null;
+    if (!cur || cur.key !== kk) {
+      cur = { key: kk, t: k.t[i], o: k.o[i], h: k.h[i], l: k.l[i], c: k.c[i], v: k.v[i], f: val(d.f), i: val(d.i), d: val(d.d),
+              mb: val(d.mb), sb: val(d.sb), i0: i, i1: i, cmp: cmpMap ? cmpMap.get(k.t[i]) ?? null : null };
+      bars.push(cur);
+    } else {
+      cur.t = k.t[i]; cur.h = Math.max(cur.h, k.h[i]); cur.l = Math.min(cur.l, k.l[i]); cur.c = k.c[i]; cur.v += k.v[i]; cur.i1 = i;
+      for (const f of ["f", "i", "d"]) { const v = val(d[f]); if (v != null) cur[f] = (cur[f] || 0) + v; }
+      for (const f of ["mb", "sb"]) { const v = val(d[f]); if (v != null) cur[f] = v; }
+      if (cmpMap && cmpMap.has(k.t[i])) cur.cmp = cmpMap.get(k.t[i]);
+    }
+  }
+  // 均線用全部日資料算好再取（週月用週月的收盤）
+  const cs = bars.map(b => b.c);
+  const full = per === "d" ? k.c : cs, off = per === "d" ? from : 0;
+  bars.forEach((b, j) => { b.m20 = ma(full, 20, j + off); b.m60 = ma(full, 60, j + off); });
+  bars.forEach((b, j) => { const p = j > 0 ? bars[j - 1] : null;
+    b.dmb = p && b.mb != null && p.mb != null ? b.mb - p.mb : null; b.dsb = p && b.sb != null && p.sb != null ? b.sb - p.sb : null; });
+  // 集保：每週資料放在該週（或之後第一根）K 棒
+  const T = d.tdcc || [];
+  bars.forEach(b => b.td = null);
+  for (const r of T) { const j = bars.findIndex(b => b.t >= r[0]); if (j >= 0) bars[j].td = r; else if (bars.length && r[0] > bars[bars.length - 1].t) bars[bars.length - 1].td = r; }
+  // 營收：每月放在該月最後一根 K 棒
+  bars.forEach(b => b.rv = null);
+  for (const r of (d.rev || [])) { let j = -1; for (let x = 0; x < bars.length; x++) if (Math.floor(bars[x].t / 100) <= r[0]) j = x; else break;
+    if (j >= 0 && Math.floor(bars[j].t / 100) === r[0]) bars[j].rv = r; }
+  V = { bars, per };
+  S.view = S.view || {};
+}
+
+// ---------------------------------------------------------------- 畫圖
+const MIN = 15;
+function clamp() { const N = V.bars.length; V.count = Math.max(Math.min(MIN, N), Math.min(N, Math.round(V.count))); V.start = Math.max(0, Math.min(N - V.count, Math.round(V.start))); }
+function resetView() { const N = V.bars.length, sm = $("chart").parentElement.clientWidth < 560;
+  V.count = Math.min(N, { d: sm ? 70 : 140, w: sm ? 52 : 104, m: sm ? 36 : 72 }[V.per]); V.start = N - V.count; V.sel = null; clamp(); }
+function zoomBy(f, a) { const an = a == null ? V.start + V.count : a, fr = (an - V.start) / V.count; V.count *= f; V.start = an - fr * V.count; clamp(); draw(); }
+$("zIn").onclick = () => V && zoomBy(.75); $("zOut").onclick = () => V && zoomBy(1 / .75); $("zRe").onclick = () => { if (V) { resetView(); draw(); } };
+function seg(id, key, num, after) {
+  $(id).querySelectorAll("button").forEach(b => b.onclick = () => {
+    S[key] = num ? +b.dataset.v : b.dataset.v;
+    $(id).querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); after();
+  });
+}
+seg("segN", "N", true, () => { renderBoxes(); draw(); });
+seg("segP", "per", false, () => { build(); resetView(); draw(); });
+seg("segR", "range", true, () => { if (S.per === "d") { build(); resetView(); draw(); } });
+
+let geo = null;
+function legend(items) {
+  const el = $("legend"); el.replaceChildren();
+  for (const [c, t] of items) { const s = document.createElement("span"); s.innerHTML = `<i style="background:${c}"></i>`; s.append(t); el.append(s); }
+}
+function draw() {
+  if (!V || !V.bars.length) return;
+  const svg = $("chart"), NS = "http://www.w3.org/2000/svg", wrap = svg.parentElement;
+  const W = wrap.clientWidth || 360, sm = W < 560, H = sm ? 470 : 540;
+  const padL = 4, padR = sm ? 46 : 58, top = 16, kH = Math.round(H * .5), g = 16;
+  const vTop = top + kH + g, vH = Math.round(H * .12), sTop = vTop + vH + g + 4, sH = H - sTop - 20;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H); svg.replaceChildren();
+  const el = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+  const cs = getComputedStyle(document.documentElement), col = (v) => cs.getPropertyValue(v).trim();
+  const UP = col("--up"), DN = col("--down"), LINE = col("--line"), MU = col("--muted"), TX = col("--text"), GOLD = col("--gold");
+  const { bars, start, count, per } = V, vis = bars.slice(start, start + count), n = vis.length;
+  const cw = (W - padL - padR) / n, bw = Math.max(1, Math.min(14, cw * .7)), x = (i) => padL + cw * i + cw / 2;
+  geo = { W, padL, cw, n };
+  // 區間（近 20／60 日）底色
+  const kd = S.doc.k, firstDay = kd.t[Math.max(0, kd.t.length - S.N)];
+  const hs = vis.findIndex(b => b.t >= firstDay);
+  if (hs >= 0) el("rect", { x: x(hs) - cw / 2, y: top - 10, width: (n - hs) * cw, height: H - top - 10, fill: col("--hl") });
+  // 庫藏股期間
+  for (const t of S.doc.ts || []) {
+    const a = +String(t[5]).replace(/-/g, ""), b = +String(t[6]).replace(/-/g, "");
+    if (!a) continue;
+    let i0 = vis.findIndex(v => v.t >= a), i1 = -1; vis.forEach((v, j) => { if (v.t <= b) i1 = j; });
+    if (i0 < 0 || i1 < i0) continue;
+    el("rect", { x: x(i0) - cw / 2, y: top + kH - 14, width: (i1 - i0 + 1) * cw, height: 14, fill: col("--band") });
+    el("text", { x: x(i0) + 2, y: top + kH - 3, style: `fill:${col("--ma20")};font-size:10px` }, "庫藏股");
+  }
+  // K 線
+  const ml = vis.flatMap(b => [b.m20, b.m60]).filter(v => v != null);
+  let lo = Math.min(...vis.map(b => b.l), ...ml), hi = Math.max(...vis.map(b => b.h), ...ml);
+  const pad = (hi - lo) * .07 || hi * .02; lo -= pad; hi += pad;
+  const y = (p) => top + (hi - p) / (hi - lo) * kH;
+  for (let k = 0; k <= 4; k++) { const p = lo + (hi - lo) * k / 4; el("line", { x1: padL, x2: W - padR, y1: y(p), y2: y(p), stroke: LINE });
+    el("text", { x: W - padR + 4, y: y(p) + 4 }, n2(p)); }
+  let hiI = 0, loI = 0; vis.forEach((b, i) => { if (b.h > vis[hiI].h) hiI = i; if (b.l < vis[loI].l) loI = i; });
+  const vmax = Math.max(...vis.map(b => b.v)) || 1, yv = (v) => vTop + vH - v / vmax * vH;
+  vis.forEach((b, i) => {
+    const gi = start + i, pc = gi > 0 ? bars[gi - 1].c : b.o, up = b.c > b.o || (b.c === b.o && b.c >= pc), c = up ? UP : DN;
+    el("line", { x1: x(i), x2: x(i), y1: y(b.h), y2: y(b.l), stroke: c, "stroke-width": 1 });
+    const y1 = y(Math.max(b.o, b.c)), y2 = y(Math.min(b.o, b.c));
+    el("rect", { x: x(i) - bw / 2, y: y1, width: bw, height: Math.max(1, y2 - y1), fill: c });
+    el("rect", { x: x(i) - bw / 2, y: yv(b.v), width: bw, height: Math.max(.5, vTop + vH - yv(b.v)), fill: c, opacity: .65 });
+  });
+  for (const [k, c] of [["m60", col("--ma60")], ["m20", col("--ma20")]]) {
+    const pts = vis.map((b, i) => b[k] == null ? null : `${x(i).toFixed(1)},${y(b[k]).toFixed(1)}`).filter(Boolean);
+    if (pts.length > 1) el("polyline", { points: pts.join(" "), fill: "none", stroke: c, "stroke-width": 1.3 });
+  }
+  const tag = (i, v, below) => el("text", { x: Math.min(W - padR - 4, Math.max(padL + 14, x(i))), y: below ? y(v) + 13 : y(v) - 5,
+    "text-anchor": "middle", style: `fill:${TX};font-weight:600` }, n2(v));
+  tag(hiI, vis[hiI].h, false); tag(loI, vis[loI].l, true);
+  el("line", { x1: padL, x2: W - padR, y1: vTop + vH, y2: vTop + vH, stroke: LINE });
+  el("text", { x: W - padR + 4, y: vTop + 9 }, vmax >= 10000 ? fmt(vmax / 1000, 0) + "千" : fmt(vmax));
+  // 日期
+  const step = Math.ceil(n / (sm ? 4 : 7)), lab = (t) => per === "m" ? `${String(t).slice(2, 4)}/${String(t).slice(4, 6)}` : md(t);
+  for (let i = n - 1; i >= 0; i -= step) el("text", { x: Math.max(18, Math.min(W - padR - 18, x(i))), y: H - 4, "text-anchor": "middle" }, lab(vis[i].t));
+  // 副圖
+  el("line", { x1: padL, x2: W - padR, y1: sTop + sH, y2: sTop + sH, stroke: LINE });
+  sub(el, vis, x, bw, sTop, sH, W, padL, padR, { UP, DN, MU, TX, GOLD, LINE, col });
+  const si = V.sel == null ? -1 : V.sel - start;
+  if (si >= 0 && si < n) el("line", { x1: x(si), x2: x(si), y1: top - 10, y2: sTop + sH, stroke: MU, "stroke-dasharray": "3 3" });
+  legend([[col("--ma20"), "MA20"], [col("--ma60"), "MA60"], ...V.leg]);
+}
+function sub(el, vis, x, bw, top, h, W, padL, padR, C) {
+  const tab = S.tab, n = vis.length; V.leg = [];
+  const msg = (t) => el("text", { x: (W - padR) / 2, y: top + h / 2, "text-anchor": "middle", style: `fill:${C.MU};font-size:12px` }, t);
+  const scaleBars = (vals, label) => {
+    const has = vals.some(v => v != null); if (!has) { msg(`這段期間沒有${label}資料`); return null; }
+    const m = Math.max(...vals.map(v => Math.abs(v || 0))) || 1, mid = top + h / 2, yy = (v) => mid - v / m * (h / 2);
+    el("line", { x1: padL, x2: W - padR, y1: mid, y2: mid, stroke: C.LINE, "stroke-dasharray": "2 3" });
+    vals.forEach((v, i) => { if (v == null || v === 0) return;
+      el("rect", { x: x(i) - bw / 2, y: Math.min(mid, yy(v)), width: bw, height: Math.max(.5, Math.abs(yy(v) - mid)), fill: v > 0 ? C.UP : C.DN, opacity: .8 }); });
+    el("text", { x: W - padR + 4, y: top + 9 }, sg(m)); el("text", { x: W - padR + 4, y: top + h }, sg(-m));
+    return true;
+  };
+  const line = (vals, color, axis, dg = 0, rng) => {
+    const vv = vals.filter(v => v != null); if (vv.length < 1) return;
+    let lo = rng ? rng[0] : Math.min(...vv), hi = rng ? rng[1] : Math.max(...vv); if (hi === lo) { hi += 1; lo -= 1; }
+    const yy = (v) => top + 4 + (hi - v) / (hi - lo) * (h - 8);
+    const pts = vals.map((v, i) => v == null ? null : `${x(i).toFixed(1)},${yy(v).toFixed(1)}`).filter(Boolean);
+    if (pts.length > 1) el("polyline", { points: pts.join(" "), fill: "none", stroke: color, "stroke-width": 1.6 });
+    else if (pts.length === 1) { const [px, py] = pts[0].split(","); el("circle", { cx: px, cy: py, r: 3, fill: color }); }
+    if (axis) { el("text", { x: W - padR + 4, y: top + 9, style: `fill:${color}` }, fmt(hi, dg)); el("text", { x: W - padR + 4, y: top + h - 2, style: `fill:${color}` }, fmt(lo, dg)); }
+  };
+  const cum = (vals) => { let s = 0, any = false; return vals.map(v => { if (v != null) { s += v; any = true; } return any ? s : null; }); };
+  if (tab === "f" || tab === "i" || tab === "d" || tab === "all") {
+    const name = { f: "外資", i: "投信", d: "自營商", all: "法人" }[tab];
+    const vals = vis.map(b => tab === "all" ? (b.f == null && b.i == null && b.d == null ? null : (b.f || 0) + (b.i || 0) + (b.d || 0)) : b[tab]);
+    if (scaleBars(vals, name)) { line(cum(vals), C.TX, false); V.leg = [[C.UP, `${name}買超（張）`], [C.DN, "賣超"], [C.TX, "畫面內累計"]]; }
+  } else if (tab === "mb" || tab === "sb") {
+    const name = tab === "mb" ? "融資" : "融券", vals = vis.map(b => tab === "mb" ? b.dmb : b.dsb);
+    if (scaleBars(vals, name)) { line(vis.map(b => b[tab]), C.GOLD, false); V.leg = [[C.UP, `${name}增加（張）`], [C.DN, "減少"], [C.GOLD, `${name}餘額`]]; }
+  } else if (tab === "tdcc") {
+    const a = vis.map(b => b.td ? b.td[2] : null), c = vis.map(b => b.td ? b.td[3] : null);
+    const all = [...a, ...c].filter(v => v != null);
+    if (!all.length) msg("集保資料從 2026/12 開始收集，往前的週數正在補"); else {
+      const r = [Math.min(...all) - .5, Math.max(...all) + .5];
+      line(a, C.GOLD, true, 1, r); line(c, C.col("--ma60"), false, 1, r);
+      V.leg = [[C.GOLD, "400 張以上 %"], [C.col("--ma60"), "1000 張以上 %"]];
+      if (all.length < 4) msg("集保每週一筆，往前的週數正在補");
+    }
+  } else if (tab === "rev") {
+    const rv = vis.map(b => b.rv); const vv = rv.filter(Boolean);
+    if (!vv.length) msg("這段期間沒有營收資料"); else {
+      const m = Math.max(...vv.map(r => r[1])) || 1;
+      let prev = null;
+      rv.forEach((r, i) => { if (!r) return; const x0 = prev == null ? Math.max(padL, x(i) - bw * 10) : x(prev) + bw;
+        const hh = r[1] / m * (h - 12); el("rect", { x: x0, y: top + h - hh, width: Math.max(2, x(i) + bw / 2 - x0 - 1), height: hh,
+          fill: r[3] > 0 ? C.UP : C.DN, opacity: .35 }); prev = i; });
+      el("text", { x: W - padR + 4, y: top + 9 }, `${fmt(m / 1e5, 1)}億`);
+      line(rv.map(r => r ? r[3] : null), C.TX, false);
+      V.leg = [[C.UP, "月營收（年增）"], [C.DN, "月營收（年減）"], [C.TX, "年增率"]];
+    }
+  } else if (tab === "main" || tab === "br") {
+    msg("要用券商分點資料（付費），目前沒有");
+  } else if (tab === "cmp") {
+    if (!S.cmp) { msg("在上方輸入代號，和這檔比較漲跌"); return; }
+    const b0 = vis.find(b => b.cmp != null), base = vis[0].c, cb = b0 ? b0.cmp : null;
+    const a = vis.map(b => (b.c / base - 1) * 100), c = vis.map(b => b.cmp == null || cb == null ? null : (b.cmp / cb - 1) * 100);
+    const all = [...a, ...c].filter(v => v != null), r = [Math.min(...all), Math.max(...all)];
+    line(a, C.TX, true, 1, r); line(c, C.GOLD, false, 1, r);
+    V.leg = [[C.TX, `${S.doc.name} 漲跌 %`], [C.GOLD, `${S.cmp.code} ${S.cmp.name} 漲跌 %`]];
+  }
+}
+function showInfo(gi) {
+  const b = V.bars[gi]; if (!b) return; V.sel = gi;
+  const p = gi > 0 ? V.bars[gi - 1].c : null, ch = p ? (b.c / p - 1) * 100 : null;
+  const h = $("info"); h.replaceChildren();
+  const add = (k, v, c) => { if (k) h.append(k + " "); const e = document.createElement("b"); e.textContent = v; if (c) e.className = c; h.append(e, "　"); };
+  add("", V.per === "d" ? ds(b.t) : V.per === "w" ? `週（至 ${md(b.t)}）` : `${String(b.t).slice(0, 4)}/${String(b.t).slice(4, 6)} 月`);
+  add("開", n2(b.o)); add("高", n2(b.h)); add("低", n2(b.l)); add("收", n2(b.c), cls(ch)); if (ch != null) add("", `${sg(ch, 2)}%`, cls(ch));
+  add("量", `${fmt(b.v)}張`);
+  const t = S.tab;
+  if (t === "f" || t === "i" || t === "d") add({ f: "外資", i: "投信", d: "自營" }[t], sg(b[t]), cls(b[t]));
+  else if (t === "all") { const v = (b.f || 0) + (b.i || 0) + (b.d || 0); add("法人", sg(v), cls(v)); }
+  else if (t === "mb" || t === "sb") add(t === "mb" ? "融資" : "融券", `${fmt(b[t])}（${sg(t === "mb" ? b.dmb : b.dsb)}）`);
+  else if (t === "tdcc" && b.td) add("集保", `400張↑ ${fmt(b.td[2], 2)}%・1000張↑ ${fmt(b.td[3], 2)}%・${fmt(b.td[1])}人`);
+  else if (t === "rev" && b.rv) add(`${String(b.rv[0]).slice(4)}月營收`, `${fmt(b.rv[1] / 1e5, 2)}億 年增 ${sg(b.rv[3], 1)}%`);
+  draw();
+}
+// 觸控：點一下看數字、單指左右拖曳、兩指開合縮放；滑鼠：移動看數字、拖曳、滾輪縮放
+const chart = $("chart"), ptrs = new Map(); let drag = null, pinch = null;
+const svgX = (ev) => { const r = chart.getBoundingClientRect(); return (ev.clientX - r.left) * geo.W / r.width; };
+const idxAt = (px) => V.start + Math.max(0, Math.min(geo.n - 1, Math.floor((px - geo.padL) / geo.cw)));
+chart.addEventListener("pointerdown", (ev) => {
+  if (!V) return; chart.setPointerCapture(ev.pointerId); ptrs.set(ev.pointerId, ev.clientX);
+  if (ptrs.size === 1) drag = { x0: ev.clientX, s0: V.start, moved: false };
+  if (ptrs.size === 2) { const xs = [...ptrs.values()]; pinch = { d0: Math.abs(xs[0] - xs[1]) || 1, c0: V.count, a: idxAt(svgX({ clientX: (xs[0] + xs[1]) / 2 })) }; drag = null; }
+});
+chart.addEventListener("pointermove", (ev) => {
+  if (!V || !geo) return;
+  if (ptrs.has(ev.pointerId)) ptrs.set(ev.pointerId, ev.clientX);
+  if (pinch && ptrs.size === 2) { const xs = [...ptrs.values()], d = Math.abs(xs[0] - xs[1]) || 1; zoomBy(pinch.c0 * pinch.d0 / d / V.count, pinch.a); return; }
+  if (drag) { const r = chart.getBoundingClientRect(), dx = (ev.clientX - drag.x0) * geo.W / r.width;
+    if (Math.abs(ev.clientX - drag.x0) > 6) drag.moved = true;
+    if (drag.moved) { V.start = drag.s0 - Math.round(dx / geo.cw); clamp(); draw(); } return; }
+  if (ev.pointerType === "mouse") showInfo(idxAt(svgX(ev)));
+});
+const endP = (ev) => { if (!V) return; if (drag && !drag.moved && ptrs.size === 1) showInfo(idxAt(svgX(ev)));
+  ptrs.delete(ev.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) drag = null; };
+chart.addEventListener("pointerup", endP); chart.addEventListener("pointercancel", endP);
+chart.addEventListener("wheel", (ev) => { if (!V || !geo) return; ev.preventDefault(); zoomBy(ev.deltaY > 0 ? 1.15 : 1 / 1.15, idxAt(svgX(ev))); }, { passive: false });
+new ResizeObserver(() => { if (V) draw(); }).observe($("chart").parentElement);
+
+load(wanted());
+}
+</script>
+</body>
+</html>

@@ -22,7 +22,7 @@ concurrency:
 jobs:
   backfill:
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,6 +38,24 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
         run: python insti.py --backfill --minutes 140
+      - name: 往回補融資融券（三年，最多 80 分鐘）
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python chips.py margin --backfill --years 3 --minutes 80
+      - name: 往回補月營收（五年，已有的月份跳過）
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: timeout 40m python chips.py revenue --months 60
+      - name: 往回補集保大戶（半年，每檔每週查一次，最多 100 分鐘）
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python chips.py tdcc-hist --weeks 26 --minutes 100
       - name: 把補到的資料存回專案
         if: always()
         run: |

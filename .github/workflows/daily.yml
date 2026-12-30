@@ -20,7 +20,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -39,6 +39,15 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
         run: timeout 10m python insti.py --minutes 9
+      - name: 抓個股籌碼資料：融資融券、集保、月營收、庫藏股（最多 8 分鐘）
+        continue-on-error: true
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          timeout 4m python chips.py margin --minutes 3 || echo "融資融券這次沒抓完"
+          timeout 2m python chips.py tdcc || echo "集保這次沒抓到"
+          timeout 3m python chips.py revenue || echo "月營收這次沒抓到"
+          timeout 2m python chips.py treasury || echo "庫藏股這次沒抓到"
       - name: 選股並準備網頁
         if: ${{ !cancelled() }}
         env:
@@ -68,6 +77,14 @@ jobs:
         run: |
           mkdir -p site && cp -r cb site/
           timeout 15m python cb.py --site site
+      - name: 個股籌碼頁
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          mkdir -p site && cp -r stock site/
+          timeout 10m python stock_pages.py --site site
       - name: 把新資料存回專案
         if: always()   # 就算中途失敗，已經抓到的日子也先存起來
         run: |
