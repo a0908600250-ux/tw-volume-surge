@@ -26,6 +26,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # 排隊等很久的執行也從最新的資料開始，不會重抓、不會推送時衝突
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -95,7 +97,10 @@ jobs:
             echo "沒有新資料"
           else
             git commit -m "資料更新 $(TZ=Asia/Taipei date +%F)"
-            for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; sleep 15; done
+            for i in 1 2 3 4 5; do
+              if git pull --rebase -X theirs -q; then git push && break; else git rebase --abort || true; fi
+              sleep 15
+            done
           fi
       - uses: actions/configure-pages@v5
         if: ${{ !cancelled() }}
@@ -105,4 +110,11 @@ jobs:
           path: site
       - id: deploy
         if: ${{ !cancelled() }}
+        continue-on-error: true   # GitHub 偶爾一時找不到剛上傳的網頁檔，等一下再試一次
+        uses: actions/deploy-pages@v4
+      - name: 等一分鐘再部署一次
+        if: ${{ !cancelled() && steps.deploy.outcome == 'failure' }}
+        run: sleep 60
+      - id: deploy2
+        if: ${{ !cancelled() && steps.deploy.outcome == 'failure' }}
         uses: actions/deploy-pages@v4
