@@ -370,8 +370,8 @@ function renderTabs() {
 }
 $("cmpGo").onclick = async () => {
   const c = $("cmpQ").value.trim(); if (!c) return;
-  try { const r = await fetch(`data/${encodeURIComponent(c)}.json`); if (!r.ok) throw 0; S.cmp = await r.json(); build(); draw(); }
-  catch { $("info").textContent = `找不到 ${c}`; }
+  try { const r = await fetch(`data/${encodeURIComponent(c)}.json`); if (!r.ok) throw 0; S.cmp = await r.json(); } catch { $("info").textContent = `找不到 ${c}`; return; }
+  const keep = { start: V.start, count: V.count, sel: V.sel }; build(); Object.assign(V, keep); clamp(); draw();
 };
 $("cmpQ").addEventListener("keydown", e => { if (e.key === "Enter") $("cmpGo").click(); });
 
@@ -554,8 +554,10 @@ function sub(el, vis, x, bw, top, h, W, padL, padR, C) {
     msg("要用券商分點資料（付費），目前沒有");
   } else if (tab === "cmp") {
     if (!S.cmp) { msg("在上方輸入代號，和這檔比較漲跌"); return; }
-    const b0 = vis.find(b => b.cmp != null), base = vis[0].c, cb = b0 ? b0.cmp : null;
-    const a = vis.map(b => (b.c / base - 1) * 100), c = vis.map(b => b.cmp == null || cb == null ? null : (b.cmp / cb - 1) * 100);
+    const j0 = vis.findIndex(b => b.cmp != null);
+    if (j0 < 0) { msg("這段期間兩檔沒有同一天的資料"); return; }
+    const base = vis[j0].c, cb = vis[j0].cmp;
+    const a = vis.map((b, i) => i < j0 ? null : (b.c / base - 1) * 100), c = vis.map((b, i) => i < j0 || b.cmp == null ? null : (b.cmp / cb - 1) * 100);
     const all = [...a, ...c].filter(v => v != null), r = [Math.min(...all), Math.max(...all)];
     line(a, C.TX, true, 1, r); line(c, C.GOLD, false, 1, r);
     V.leg = [[C.TX, `${S.doc.name} 漲跌 %`], [C.GOLD, `${S.cmp.code} ${S.cmp.name} 漲跌 %`]];
