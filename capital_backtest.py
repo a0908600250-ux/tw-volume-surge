@@ -11,6 +11,7 @@
 
 用法：python capital_backtest.py      結果寫到 backtest/capital.md、backtest/capital.json
       python capital_backtest.py --hold 250 500 750 --no-tp --name capital_long   抱 1～3 年
+      python capital_backtest.py --months 60 --hold 250 500 750 --name capital_5y   月量五年新高
 """
 from __future__ import annotations
 
@@ -44,6 +45,7 @@ def main(argv=None):
     ap.add_argument("--hold", type=int, nargs="+", default=[20, 60, 120, 250])
     ap.add_argument("--data", default="data")
     ap.add_argument("--out", default="backtest")
+    ap.add_argument("--months", type=int, default=36, help="月量幾個月新高（36=三年、60=五年）")
     ap.add_argument("--name", default="capital", help="輸出檔名 backtest/<name>.md/.json")
     ap.add_argument("--no-tp", action="store_true", help="不跑停利+20%%")
     a = ap.parse_args(argv)
@@ -73,7 +75,10 @@ def main(argv=None):
         jump[1:] = np.maximum(jump[1:], op_jump)
     jump_cs = np.cumsum(jump, axis=0)
 
-    sig, mt = monthly_signals(days, V, P)
+    sig, mt = monthly_signals(days, V, P, months=a.months)
+    if mt >= T:
+        print(f"資料不夠：要 {a.months} 個月的歷史", flush=True)
+        return 1
     print(f"月量訊號 {int(sig.sum())} 個，從 {days[mt]} 起", flush=True)
     labels = [b[2] for b in BUCKETS]
     results = {}
@@ -128,7 +133,7 @@ def write(a, days, mt, T, K, group, results):
         json.dump({"meta": meta, "results": results}, f, ensure_ascii=False, indent=1)
 
     pct = lambda x: "—" if x is None else f"{x * 100:.1f}%"
-    lines = [f"# 月量三年新高：依資本額分組（資料 {days[0]}～{days[-1]}，訊號從 {days[mt]} 起）", "",
+    lines = [f"# 月量{a.months}個月新高：依資本額分組（資料 {days[0]}～{days[-1]}，訊號從 {days[mt]} 起）", "",
              f"產生時間：{meta['generated_at']}。進出場、成本、排除規則同 backtest.py / exit_rules.py；"
              "價格未還原除權息。",
              "資本額用現在的實收資本額（data/industry.csv），不是訊號當時的；已下市、查不到資本額的股票不分組。",
