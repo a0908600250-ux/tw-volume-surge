@@ -8,6 +8,7 @@
 
     python backfill.py                  # 補到 10 年前，最多跑 80 分鐘
     python backfill.py --years 3 --minutes 30
+    python backfill.py --since 2007-01-01   # 補到 2007 年
 """
 from __future__ import annotations
 
@@ -39,13 +40,15 @@ def fetch_twse(day: dt.date):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="分批往回補歷史資料")
     ap.add_argument("--years", type=float, default=10)
+    ap.add_argument("--since", help="補到這一天（YYYY-MM-DD），有給就不看 --years")
     ap.add_argument("--minutes", type=float, default=150, help="這次最多跑幾分鐘")
     ap.add_argument("--data", default="data")
     a = ap.parse_args(argv)
 
     t0 = time.monotonic()
     today = dt.datetime.now(TW_TZ).date()
-    target = today - dt.timedelta(days=round(365.25 * a.years))
+    target = (dt.date.fromisoformat(a.since) if a.since
+              else today - dt.timedelta(days=round(365.25 * a.years)))
     st = Store(a.data)
     known = sorted(d for (d, m) in st.cal if m == "上市")
     if not known:

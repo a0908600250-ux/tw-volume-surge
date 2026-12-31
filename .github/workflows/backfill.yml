@@ -1,4 +1,4 @@
-name: 補歷史資料（十年）
+name: 補歷史資料（到 2007 年）
 
 on:
   schedule:
@@ -33,7 +33,7 @@ jobs:
       - name: 往回補資料（最多 150 分鐘）
         env:
           PYTHONUNBUFFERED: "1"
-        run: python backfill.py --years 10 --minutes 150
+        run: python backfill.py --since 2007-01-01 --minutes 150
       - name: 往回補三大法人買賣超（最多 140 分鐘）
         if: ${{ !cancelled() }}
         continue-on-error: true
