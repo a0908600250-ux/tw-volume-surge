@@ -10,6 +10,7 @@
 對照組：同一組資本額的股票，在月量策略同一段期間每天都照同規則買（不挑股）。
 
 用法：python capital_backtest.py      結果寫到 backtest/capital.md、backtest/capital.json
+      python capital_backtest.py --hold 250 500 750 --no-tp --name capital_long   抱 1～3 年
 """
 from __future__ import annotations
 
@@ -43,6 +44,8 @@ def main(argv=None):
     ap.add_argument("--hold", type=int, nargs="+", default=[20, 60, 120, 250])
     ap.add_argument("--data", default="data")
     ap.add_argument("--out", default="backtest")
+    ap.add_argument("--name", default="capital", help="輸出檔名 backtest/<name>.md/.json")
+    ap.add_argument("--no-tp", action="store_true", help="不跑停利+20%%")
     a = ap.parse_args(argv)
 
     cap = {}
@@ -96,6 +99,8 @@ def main(argv=None):
         print(f"持有 {N} 天完成", flush=True)
 
     # 停利+20%（最多抱 250 天）
+    if a.no_tp:
+        return write(a, days, mt, T, K, group, results)
     O32, H32, L32, C32 = (x.astype(np.float32) for x in (O, H, L, C))
     Cf32 = ffill(C32)
     ret, eh, ok = simulate(RULES["停利+20%"], O32, H32, L32, C32, Cf32, jump_cs, None)
@@ -110,13 +115,16 @@ def main(argv=None):
     res["查不到資本額"] = {"策略": stats(ret[:, group == -1][m[:, group == -1]])}
     results["停利+20%"] = res
     print("停利+20% 完成", flush=True)
+    return write(a, days, mt, T, K, group, results)
 
+
+def write(a, days, mt, T, K, group, results):
     os.makedirs(a.out, exist_ok=True)
     meta = {"data_range": [days[0], days[-1]], "signal_from": days[mt], "trading_days": T,
             "stocks_with_capital": int((group >= 0).sum()), "stocks": K,
             "buckets_e8": [[b[0], b[1], b[2]] for b in BUCKETS],
             "generated_at": dt.datetime.now(TW_TZ).isoformat(timespec="minutes")}
-    with open(os.path.join(a.out, "capital.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(a.out, a.name + ".json"), "w", encoding="utf-8") as f:
         json.dump({"meta": meta, "results": results}, f, ensure_ascii=False, indent=1)
 
     pct = lambda x: "—" if x is None else f"{x * 100:.1f}%"
@@ -134,7 +142,7 @@ def main(argv=None):
             lines.append(f"| {g} | {s['signals']:,} | {pct(s['win_rate'])} | {pct(s['avg'])} | "
                          f"{pct(b.get('win_rate'))} | {pct(b.get('avg'))} |")
         lines.append("")
-    with open(os.path.join(a.out, "capital.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(a.out, a.name + ".md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
     print("\n".join(lines))
     return 0
